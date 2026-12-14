@@ -1,0 +1,81 @@
+# Alark
+
+在 macOS 上用一个图形界面，把不同的 AI Agent 绑定到不同的飞书应用（账号）。
+
+基于官方 `lark-cli` 的多 profile 能力：每个 Agent 一个 shim 目录，固定带 `--profile`，所以多个 Agent 可以并发使用不同飞书账号，互不干扰。
+
+![Alark](docs/screenshot.png)
+
+## 功能
+
+- 统一管理多个飞书应用：添加、登录/续期、移除、授权状态
+- 账号卡片显示 App ID 尾号，点击名称展开详情（用户名、完整 App ID）
+- 给 Agent 绑定账号；下拉选择框显示账号名 + App ID 尾号，展开后显示完整信息
+- 账号与 Agent 都支持拖拽排序
+- 内置 Agent：DeepSeek Harness、Codex、WorkBuddy；可在界面中追加 Claude Code、Gemini CLI、OpenCode
+- 每个 Agent 一个 shim：`~/.alark/shims/<agent>/lark-cli` → `lark-cli --profile <App ID> "$@"`
+- 数据保存在 `~/.alark`；App Secret 只经 stdin 交给 `lark-cli`（由它存进 macOS Keychain），本工具不保存
+
+## 前置条件
+
+- macOS（Apple Silicon）
+- 官方 `lark-cli` 位于 `/opt/homebrew/bin/lark-cli`（`npm i -g @larksuite/cli`），并用 `lark-cli profile add` 配置过飞书应用
+- 每个飞书应用对应的租户自建应用（App ID / App Secret）
+
+## 安装
+
+- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.7.1-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
+- 或按下面的「从源码构建」自行构建
+
+## 使用
+
+1. 打开 Alark（`/Applications/Alark.app`；或 `node server.mjs` 后访问 <http://127.0.0.1:7788>）
+2. 点「飞书账号」左下角 ＋，填入显示名、App ID、App Secret → 添加并登录 → 打开授权页完成授权
+3. 在「Agent」下拉选择账号 → 点「绑定」；点击 Agent 名字可展开详情、移除 Agent
+4. 右上角「刷新」同步账号授权状态与绑定状态
+
+更详细的操作说明见 [使用说明.md](使用说明.md)。
+
+### 接入 Agent
+
+- **DeepSeek Harness**：在飞书连接器配置里把 `binDir` 指向 `~/.alark/shims/dsh`：
+
+  ```yaml
+  - id: feishu
+    name: "@deepseek-ai/dsh-feishu"
+    config:
+      binDir: /Users/<you>/.alark/shims/dsh
+  ```
+
+- **Codex / WorkBuddy / Claude Code / Gemini CLI / OpenCode**：Alark 会自动维护它们的全局规则文件（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）里的托管块；也可以把 `~/.alark/shims/<agent>` 放到该 Agent 的 PATH 最前面
+- 可选 Agent 在「Agent」面板左下角 ＋ 中添加或移除
+
+## 从源码构建
+
+```sh
+npm install
+npm run app          # 开发模式运行 Electron
+npm run install-app  # 构建并安装到 /Applications/Alark.app
+npm run dist         # 只构建，产物在 dist/
+```
+
+## 项目结构
+
+```
+server.mjs         本地 HTTP 服务：lark-cli 适配、状态存储、shim / 规则生成
+public/index.html  单页界面
+electron/main.js   Electron 外壳
+scripts/           构建与图标脚本
+使用说明.md         面向初学者的详细说明
+```
+
+## 安全与边界
+
+- 服务只监听 `127.0.0.1`，无鉴权
+- 不保存 App Secret；密码经 stdin 交给 `lark-cli`（Keychain 存储）
+- 所有账号共享同一个 `~/.lark-cli` 登录态
+- App 未签名、未公证，首次打开需右键 → 打开
+
+## License
+
+[MIT](LICENSE)
