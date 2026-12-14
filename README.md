@@ -12,7 +12,7 @@
 - 账号卡片显示 App ID 尾号，点击名称展开详情（用户名、完整 App ID）
 - 给 Agent 绑定账号；下拉选择框显示账号名 + App ID 尾号，展开后显示完整信息
 - 在 Alark 切换绑定后，**同一个对话里的下一次飞书调用立即使用新账号**，无需新开对话（Agent 通过 shim 调用，shim 每次调用读取最新绑定）
-- 另外在 `~/.alark/bin` 和 `~/.mavis/bin` 安装 `lark-cli` 路由脚本：识别调用方 Agent 后转发给对应 shim
+- 在 PATH 靠前的目录放置 `lark-cli` 路由脚本：识别调用方 Agent 后转发到对应 shim
 - WorkBuddy 使用自带 `lark-cli` 且走全局默认账号：Alark 会把全局默认账号同步为 WorkBuddy 当前绑定，切换后立刻生效（同一对话无需重启）
 - 账号与 Agent 都支持拖拽排序
 - 内置 Agent：DeepSeek Harness、Codex、WorkBuddy；可在界面中追加 Claude Code、Gemini CLI、OpenCode
@@ -27,7 +27,7 @@
 
 ## 安装
 
-- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.7.7-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
+- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.7.8-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
 - 或按下面的「从源码构建」自行构建
 
 ## 首次打开提示
@@ -61,7 +61,8 @@ App 只做了 ad-hoc 签名，没有 Apple Developer ID / 公证，所以从网�
       binDir: /Users/<you>/.alark/shims/dsh
   ```
 
-- **Codex / WorkBuddy / Claude Code / Gemini CLI / OpenCode**：Alark 会自动维护它们的全局规则文件（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）里的托管块；也可以把 `~/.alark/shims/<agent>` 放到该 Agent 的 PATH 最前面
+- **Codex / Claude Code / Gemini CLI / OpenCode**：Alark 会自动维护它们的全局规则文件（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）里的托管块；也可以把 `~/.alark/shims/<agent>` 放到该 Agent 的 PATH 最前面
+- **WorkBuddy**：使用它自带的 `lark-cli`，Alark 会把全局默认账号同步为 WorkBuddy 的绑定账号
 - 可选 Agent 在「Agent」面板左下角 ＋ 中添加或移除
 
 ## 从源码构建

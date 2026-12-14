@@ -85,7 +85,7 @@
   .agent-row:active{cursor:grabbing}
   .agent-row.dragging{opacity:.45}
   .agent-row.drop-target{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
-  .agent-main{display:flex;gap:10px;align-items:center;position:relative}
+  .agent-main{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:10px;align-items:center;position:relative}
   .agent-toggle{display:inline-flex;align-items:center;font-weight:650;font-size:15.5px;border:1px solid transparent;background:transparent;padding:5px 8px;margin-left:-5px;border-radius:9px;flex:none;cursor:pointer;white-space:nowrap}
   .agent-toggle:hover{border-color:var(--line);background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .dropdown{position:relative;flex:1;min-width:0}
