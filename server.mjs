@@ -49,9 +49,20 @@ const jobs = new Map() // loginId -> { profile, url, code, state, detail }
 
 /* ---------- tiny utils ---------- */
 
+// GUI apps launched from Finder/LaunchServices get a minimal PATH; lark-cli is a
+// `#!/usr/bin/env node` script, so we must add the usual Homebrew/system bin dirs
+// to its environment or it fails with "env: node: No such file or directory".
+function childEnv() {
+  const extra = ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin']
+  const current = (process.env.PATH || '').split(':').filter(Boolean)
+  const seen = new Set()
+  const PATH = [...extra, ...current].filter((d) => (seen.has(d) ? false : seen.add(d))).join(':')
+  return { ...process.env, PATH }
+}
+
 function runLark(args, { stdin, timeout = 60000 } = {}) {
   return new Promise((resolve) => {
-    const child = execFile(LARK, args, { timeout, maxBuffer: 8 << 20 }, (err, stdout, stderr) => {
+    const child = execFile(LARK, args, { timeout, maxBuffer: 8 << 20, env: childEnv() }, (err, stdout, stderr) => {
       resolve({ code: err?.code ?? 0, out: stdout || '', err: stderr || '' })
     })
     if (stdin != null) {
