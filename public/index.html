@@ -459,7 +459,7 @@ function renderRight() {
       await api('/api/bind', { agent, profile })
       delete selectionDraft[agent]
       await load()
-      toast(profile ? `${agent} → ${profile}` : `${agent} 已解绑`)
+      toast(profile ? `${agent} 已绑定，下一次调用生效` : `${agent} 已解绑`)
     } catch (e) { toast(e.message) }
   })
   body.querySelectorAll('[data-remove-agent]').forEach((b) => b.onclick = async () => {
