@@ -213,6 +213,53 @@ function enabledAgents(state) {
     .sort((x, y) => state.agentOrder.indexOf(x.id) - state.agentOrder.indexOf(y.id))
 }
 
+const LARK_ROUTER = `#!/bin/bash
+# Alark lark-cli router. Installed by Alark; do not edit.
+# Some agents (e.g. WorkBuddy) call bare "lark-cli" from their shell. This
+# router looks at the calling process/environment and forwards to that
+# agent's Alark shim, so the account follows Alark settings even mid-chat.
+REAL="/opt/homebrew/bin/lark-cli"
+shopt -s nocasematch 2>/dev/null
+agent="$ALARK_AGENT"
+if [ -z "$agent" ] && { [ -n "$DSH_SESSION_ID" ] || [ -n "$DSH_PROFILE" ]; }; then agent="dsh"; fi
+if [ -z "$agent" ]; then
+  pid=$PPID
+  i=0
+  while [ -n "$pid" ] && [ "$pid" != "0" ] && [ "$pid" != "1" ] && [ "$i" -lt 12 ]; do
+    cmd=$(/bin/ps -o command= -p "$pid" 2>/dev/null)
+    case "$cmd" in
+      *workbuddy*) agent="workbuddy"; break ;;
+      *"deepseek harness"*) agent="dsh"; break ;;
+      *codex*) agent="codex"; break ;;
+      *claude*) agent="claude"; break ;;
+      *gemini*) agent="gemini"; break ;;
+      *opencode*) agent="opencode"; break ;;
+    esac
+    pid=$(/bin/ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+    i=$((i+1))
+  done
+fi
+shim="$HOME/.alark/shims/$agent/lark-cli"
+if [ -n "$agent" ] && [ -x "$shim" ]; then exec "$shim" "$@"; fi
+exec "$REAL" "$@"
+`
+
+async function installLarkRouter() {
+  // ~/.alark/bin is the canonical spot; ~/.mavis/bin is first in this user's
+  // shell PATH (zshrc) and is what WorkBuddy's sandbox sees first.
+  const dirs = [path.join(HOME, '.alark', 'bin'), path.join(HOME, '.mavis', 'bin')]
+  for (const dir of dirs) {
+    try {
+      await fsp.mkdir(dir, { recursive: true })
+      const file = path.join(dir, 'lark-cli')
+      await fsp.writeFile(file, LARK_ROUTER)
+      await fsp.chmod(file, 0o755)
+    } catch (err) {
+      console.error(`[alark] router install failed for ${dir}: ${err.message}`)
+    }
+  }
+}
+
 async function applyShims() {
   const state = readState()
   const written = []
@@ -605,6 +652,7 @@ export function startServer({ port = DEFAULT_PORT, host = '127.0.0.1' } = {}) {
   writeState(readState()) // persist migrated/default fields (order, agents, agentOrder)
   // Refresh generated shims on every launch so upgrades take effect immediately.
   applyShims().catch((err) => console.error('[alark] applyShims failed:', err.message))
+  installLarkRouter().catch((err) => console.error('[alark] installLarkRouter failed:', err.message))
   return new Promise((resolve, reject) => {
     server.once('error', reject)
     server.listen(port, host, async () => {

@@ -12,6 +12,7 @@
 - 账号卡片显示 App ID 尾号，点击名称展开详情（用户名、完整 App ID）
 - 给 Agent 绑定账号；下拉选择框显示账号名 + App ID 尾号，展开后显示完整信息
 - 在 Alark 切换绑定后，**同一个对话里的下一次飞书调用立即使用新账号**，无需新开对话（Agent 通过 shim 调用，shim 每次调用读取最新绑定）
+- 另外在 `~/.alark/bin` 和 `~/.mavis/bin` 安装 `lark-cli` 路由脚本：识别调用方 Agent 后转发给对应 shim，连只调用裸 `lark-cli` 的 Agent（如 WorkBuddy）也会按 Alark 绑定走
 - 账号与 Agent 都支持拖拽排序
 - 内置 Agent：DeepSeek Harness、Codex、WorkBuddy；可在界面中追加 Claude Code、Gemini CLI、OpenCode
 - 每个 Agent 一个 shim：`~/.alark/shims/<agent>/lark-cli` → `lark-cli --profile <App ID> "$@"`
@@ -25,7 +26,7 @@
 
 ## 安装
 
-- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.7.5-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
+- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.7.6-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
 - 或按下面的「从源码构建」自行构建
 
 ## 首次打开提示
