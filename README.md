@@ -24,8 +24,19 @@
 
 ## 安装
 
-- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.7.1-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
+- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.7.2-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
 - 或按下面的「从源码构建」自行构建
+
+## 首次打开提示
+
+App 只做了 ad-hoc 签名，没有 Apple Developer ID / 公证，所以从网络下载后 macOS 可能拦截：
+
+- 提示"无法验证开发者"：右键 `Alark.app` → 「打开」，或到「系统设置 → 隐私与安全性」里点「仍要打开」
+- 提示"已损坏，无法打开"：在终端执行下面这句再打开
+
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/Alark.app
+  ```
 
 ## 使用
 

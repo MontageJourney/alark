@@ -1,7 +1,7 @@
 {
   "name": "alark",
   "productName": "Alark",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "description": "Alark：在图形界面里把 DeepSeek Harness / Codex / WorkBuddy 绑定到不同的飞书应用（lark-cli profile），并管理账号与授权。",
   "type": "module",
@@ -11,7 +11,7 @@
     "start": "node server.mjs",
     "app": "electron .",
     "icon": "python3 scripts/make-icon.py",
-    "dist": "electron-packager . \"Alark\" --platform=darwin --arch=arm64 --out=dist --overwrite --icon=assets/icon.icns --app-bundle-id=com.alark.app --app-version=$npm_package_version --ignore=\"^/(dist|out|assets/icon\\.iconset|assets/alark-source\\.jpg)$\"",
+    "dist": "electron-packager . \"Alark\" --platform=darwin --arch=arm64 --out=dist --overwrite --icon=assets/icon.icns --app-bundle-id=com.alark.app --app-version=$npm_package_version --ignore=\"^/(dist|out|assets/icon\\.iconset|assets/alark-source\\.jpg)$\" && sh scripts/sign-app.sh",
     "install-app": "sh scripts/install-app.sh"
   },
   "engines": { "node": ">=20" },
