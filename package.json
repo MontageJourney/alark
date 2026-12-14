@@ -1,7 +1,7 @@
 {
   "name": "alark",
   "productName": "Alark",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "private": true,
   "description": "Alark：在图形界面里把 DeepSeek Harness / Codex / WorkBuddy 绑定到不同的飞书应用（lark-cli profile），并管理账号与授权。",
   "type": "module",
