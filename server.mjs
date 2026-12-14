@@ -272,7 +272,28 @@ async function applyShims() {
     await fsp.chmod(file, 0o755)
     written.push({ agent: agent.id, profile, shim: file })
   }
+  await syncWorkBuddyDefault(state)
   return written
+}
+
+// WorkBuddy ships its own lark-cli (under ~/.workbuddy/binaries) and runs it
+// with the global default profile instead of our shim. Keep that default
+// aligned with the account bound to WorkBuddy in Alark, so a switch in Alark
+// takes effect immediately (same conversation, no restart).
+async function syncWorkBuddyDefault(state) {
+  if (!state.agents.includes('workbuddy')) return
+  const profile = state.bindings.workbuddy
+  if (!profile || !state.accounts[profile]) return
+  try {
+    const { out } = await runLark(['profile', 'list'])
+    const profiles = parseJson(out, []) || []
+    const active = profiles.find((p) => p.active)
+    if (active && (active.appId || active.name) === profile) return
+    const res = await runLark(['profile', 'use', profile])
+    if (res.code !== 0) console.error('[alark] profile use failed:', (res.err || res.out).slice(0, 300))
+  } catch (err) {
+    console.error('[alark] syncWorkBuddyDefault failed:', err.message)
+  }
 }
 
 /* ---------- agent instruction blocks ---------- */
