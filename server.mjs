@@ -144,12 +144,26 @@ async function listProfiles() {
 }
 
 async function authStatus(profile) {
-  const { out } = await runLark(['--profile', profile, 'auth', 'status'])
-  const j = parseJson(out, null)
+  let { out } = await runLark(['--profile', profile, 'auth', 'status'])
+  let j = parseJson(out, null)
   if (!j || j.ok === false) {
     return { tokenStatus: 'error', user: null, error: j?.error?.message || 'auth status failed' }
   }
-  const user = j.identities?.user
+  let user = j.identities?.user
+  let tokenStatus = user?.tokenStatus || user?.status || 'unknown'
+  if (tokenStatus === 'needs_refresh' && user?.available !== false) {
+    // Access token expired (common after a reboot/sleep). lark-cli refreshes it
+    // automatically on the next user API call, so make a tiny read-only call now
+    // and re-read the status; this avoids showing a false "unauthorized" state.
+    await runLark(['--profile', profile, 'api', 'GET', '/open-apis/authen/v1/user_info'], { timeout: 30000 })
+    const retry = await runLark(['--profile', profile, 'auth', 'status'])
+    const j2 = parseJson(retry.out, null)
+    if (j2 && j2.ok !== false && j2.identities?.user) {
+      j = j2
+      user = j2.identities.user
+      tokenStatus = user?.tokenStatus || user?.status || 'unknown'
+    }
+  }
   return {
     tokenStatus: user?.tokenStatus || user?.status || 'unknown',
     identity: j.identity || j.defaultAs || null,

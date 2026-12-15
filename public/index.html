@@ -202,7 +202,8 @@ function statusOf(status) {
   const s = String(status || '').toLowerCase()
   if (s === 'valid' || s === 'ready') return { cls: 'ok', label: '已授权' }
   if (s === 'not-configured') return { cls: 'dim', label: '未配置' }
-  if (s === 'needs_refresh' || s === 'expired' || s === 'invalid') return { cls: 'warn', label: '未授权' }
+  if (s === 'needs_refresh') return { cls: 'warn', label: '待刷新' }
+  if (s === 'expired' || s === 'invalid') return { cls: 'bad', label: '未授权' }
   return { cls: 'bad', label: s ? '未授权' : '未知' }
 }
 function pill(status) {
