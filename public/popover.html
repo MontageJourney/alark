@@ -358,7 +358,16 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('blur', () => {
   if (expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); scheduleAgentHeightAnimation(prev) }
 })
-window.addEventListener('focus', () => { if (state) load() })
+let lastShowRefresh = 0
+function refreshOnShow() {
+  const now = Date.now()
+  if (now - lastShowRefresh < 400) return
+  lastShowRefresh = now
+  if (state) load()
+}
+window.addEventListener('focus', refreshOnShow)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshOnShow() })
+if (window.alark && window.alark.onPopoverShown) window.alark.onPopoverShown(refreshOnShow)
 $('#refresh').onclick = async () => {
   const btn = $('#refresh')
   btn.disabled = true

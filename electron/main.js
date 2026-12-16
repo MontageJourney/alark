@@ -24,6 +24,17 @@ let dockVisible = false
 let lastDockChange = 0
 let dockTimer = null
 
+function bindWindowShortcuts(win) {
+  // Standard macOS Cmd+W should close/hide the focused window even though the
+  // menu was intentionally trimmed down (no duplicate Close Window entries).
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !input.meta || input.control || input.alt || input.shift) return
+    if (String(input.key || '').toLowerCase() !== 'w') return
+    event.preventDefault()
+    if (!win.isDestroyed()) win.close()
+  })
+}
+
 function attachExternalLinks(win) {
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url)
@@ -105,6 +116,7 @@ function createPanel() {
   panelWin.loadURL(`${srv.url}/`)
   panelWin.webContents.once('did-finish-load', () => applyWindowGlass(panelWin, 'panel', 14))
   attachExternalLinks(panelWin)
+  bindWindowShortcuts(panelWin)
   // Closing the window hides it; the app keeps running in the menu bar.
   panelWin.on('close', (event) => {
     if (!quitting) { event.preventDefault(); panelWin.hide(); syncDock() }
@@ -164,6 +176,7 @@ function openSettingsWindow() {
   settingsWin.loadURL(`${srv.url}/settings`)
   settingsWin.webContents.once('did-finish-load', () => applyWindowGlass(settingsWin, 'settings', 14))
   attachExternalLinks(settingsWin)
+  bindWindowShortcuts(settingsWin)
   settingsWin.on('closed', () => { settingsWin = null; glassApplied.settings = false; syncDock() })
   settingsWin.on('show', syncDock)
   settingsWin.on('hide', syncDock)
@@ -194,6 +207,7 @@ function createPopover() {
   popoverWin.loadURL(`${srv.url}/popover`)
   popoverWin.webContents.once('did-finish-load', () => applyWindowGlass(popoverWin, 'popover', 18))
   attachExternalLinks(popoverWin)
+  bindWindowShortcuts(popoverWin)
   popoverWin.on('blur', () => {
     if (quitting || !popoverWin || !popoverWin.isVisible()) return
     if (popoverWin.webContents.isDevToolsOpened()) return
@@ -279,6 +293,14 @@ function showPopover() {
     popoverWin.focus()
     try { app.focus({ steal: true }) } catch {}
   }
+  // Always refresh the popover on show: bindings/accounts may have changed in
+  // Panel while the window was hidden (macOS does not reliably deliver DOM
+  // focus events for a re-shown BrowserWindow).
+  const notifyShown = () => {
+    if (popoverWin && !popoverWin.isDestroyed()) popoverWin.webContents.send('alark:popover-shown')
+  }
+  if (popoverWin.webContents.isLoading()) popoverWin.webContents.once('did-finish-load', notifyShown)
+  else notifyShown()
   if (process.env.ALARK_NO_ANIM) {
     popoverSlideOffset = 0
     try { popoverWin.setOpacity(1) } catch {}

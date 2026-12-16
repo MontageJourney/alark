@@ -60,7 +60,8 @@ function childEnv() {
 function runLark(args, { stdin, timeout = 60000 } = {}) {
   return new Promise((resolve) => {
     const child = execFile(LARK, args, { timeout, maxBuffer: 8 << 20, env: childEnv() }, (err, stdout, stderr) => {
-      resolve({ code: err?.code ?? 0, out: stdout || '', err: stderr || '' })
+      const code = err ? (typeof err.code === 'number' ? err.code : 1) : 0
+      resolve({ code, out: stdout || '', err: stderr || '' })
     })
     if (stdin != null) {
       child.stdin.end(stdin)
@@ -117,6 +118,7 @@ function readState() {
     s.agents = Array.isArray(s.agents) ? s.agents.filter((id) => AGENT_CATALOG.some((a) => a.id === id)) : [...CORE_AGENT_IDS]
     s.agentOrder = Array.isArray(s.agentOrder) ? s.agentOrder.filter((id) => s.agents.includes(id)) : [...s.agents]
     for (const id of s.agents) if (!s.agentOrder.includes(id)) s.agentOrder.push(id)
+    for (const id of Object.keys(s.bindings)) if (!s.agents.includes(id)) delete s.bindings[id]
     return s
   } catch {
     return { accounts: {}, bindings: {}, order: [], agents: [...CORE_AGENT_IDS], agentOrder: [...CORE_AGENT_IDS] }
@@ -426,7 +428,7 @@ ${agentsDetail}
 ## 通用说明
 
 - 所有 Agent 调用的都必须是各自 shim 目录下的 \`lark-cli\`；直接使用 \`/opt/homebrew/bin/lark-cli\` 会落到当前活动 profile。
-- 共享飞书技能库：\`${path.join(HOME, '.agents', 'skills')}/lark-*\`（Claude Code 额外有 \`~/.claude/skills/lark-*\` 软链）。
+- 共享飞书技能库：\`${path.join(HOME, '.agents', 'skills')}/lark-*\`。
 - PATH 引用（仅当该 Agent 需要从命令行找 lark-cli 时）：
 
 \`\`\`sh
@@ -533,8 +535,11 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && p === '/api/account') {
       const body = await readBody(req)
-      if (!body.appId || !body.appSecret) return send(res, 400, { error: 'appId 与 appSecret 必填' })
-      await addProfile(body)
+      const appId = String(body.appId || '').trim()
+      const appSecret = String(body.appSecret || '').trim()
+      if (!appId || !appSecret) return send(res, 400, { error: 'appId 与 appSecret 必填' })
+      if (!/^[A-Za-z0-9_-]{3,128}$/.test(appId)) return send(res, 400, { error: 'App ID 格式不正确（仅支持字母、数字、下划线和连字符）' })
+      await addProfile({ appId, appSecret, brand: body.brand || 'feishu', label: typeof body.label === 'string' ? body.label.trim() : '' })
       await applyShims()
       return send(res, 200, await statePayload())
     }
@@ -543,8 +548,12 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req)
       const state = readState()
       if (!state.agents.includes(body.agent)) return send(res, 400, { error: 'unknown agent' })
-      if (body.profile) state.bindings[body.agent] = body.profile
-      else delete state.bindings[body.agent]
+      if (body.profile) {
+        const profiles = await listProfiles()
+        const known = new Set([...Object.keys(state.accounts), ...profiles.map((x) => x.appId || x.name)])
+        if (!known.has(body.profile)) return send(res, 400, { error: '未知飞书账号' })
+        state.bindings[body.agent] = body.profile
+      } else delete state.bindings[body.agent]
       writeState(state)
       const shims = await applyShims()
       const files = await writeAgentInstructions()
@@ -626,6 +635,7 @@ const server = http.createServer(async (req, res) => {
       writeState(state)
       await applyShims()
       await writeAgentInstructions()
+      await writeIntegrationsNote()
       return send(res, 200, await statePayload())
     }
 
@@ -640,16 +650,26 @@ const server = http.createServer(async (req, res) => {
       }
       const deviceCode = j.device_code || j.deviceCode || j.code
       const verificationUrl = j.verification_url || j.verification_uri || j.verificationUrl || j.url
+      if (!deviceCode) return send(res, 400, { error: '登录响应缺少 device code', raw: out.slice(0, 2000) })
       const id = crypto.randomUUID()
       jobs.set(id, { profile, state: 'pending', url: verificationUrl, code: deviceCode })
       runLark(['--profile', profile, 'auth', 'login', '--device-code', deviceCode, '--json'], { timeout: 300000 }).then(async (r) => {
         const job = jobs.get(id)
+        if (!job) return
         job.state = r.code === 0 ? 'done' : 'failed'
         job.detail = (parseJson(r.out)?.error?.message) || r.err.trim() || ''
         if (r.code === 0) {
-          await applyShims()
-          await writeAgentInstructions()
+          try {
+            await applyShims()
+            await writeAgentInstructions()
+            await writeIntegrationsNote()
+          } catch (err) {
+            console.error('[alark] post-login refresh failed:', err.message)
+          }
         }
+      }).catch((err) => {
+        const job = jobs.get(id)
+        if (job) { job.state = 'failed'; job.detail = err?.message || String(err) }
       })
       return send(res, 200, { id, url: verificationUrl, code: deviceCode, raw: j })
     }
@@ -688,7 +708,7 @@ export function startServer({ port = DEFAULT_PORT, host = '127.0.0.1' } = {}) {
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isDirectRun) {
   startServer().then(({ url, larkCli, larkVersion }) => {
-    console.log(`feishu-hub  ${url}`)
+    console.log(`alark       ${url}`)
     console.log(`lark-cli    ${larkCli} (${larkVersion})`)
     console.log(`data        ${DATA_DIR}`)
   }).catch((e) => {

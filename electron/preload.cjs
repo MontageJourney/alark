@@ -14,4 +14,9 @@ contextBridge.exposeInMainWorld('alark', {
     ipcRenderer.on('alark:menu-action', listener)
     return () => ipcRenderer.removeListener('alark:menu-action', listener)
   },
+  onPopoverShown: (callback) => {
+    const listener = () => callback()
+    ipcRenderer.on('alark:popover-shown', listener)
+    return () => ipcRenderer.removeListener('alark:popover-shown', listener)
+  },
 })
