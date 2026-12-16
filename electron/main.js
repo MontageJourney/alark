@@ -202,7 +202,7 @@ if (!gotLock) {
     if (!popoverWin || event.sender !== popoverWin.webContents) return
     const h = Number(height)
     if (!Number.isFinite(h)) return
-    const next = Math.max(360, Math.min(720, Math.ceil(h)))
+    const next = Math.max(360, Math.min(860, Math.ceil(h)))
     const [w, curH] = popoverWin.getSize()
     if (curH === next) return
     popoverWin.setSize(w, next, false)

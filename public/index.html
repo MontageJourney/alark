@@ -455,6 +455,7 @@ function renderRight() {
           <div><span class="k">Agent ID：</span>${esc(a.id)}</div>
           <div><span class="k">当前绑定：</span>${boundAcc ? `${esc(boundAcc.label)} · <span class="mono">${esc(boundAcc.profile)}</span>` : '未绑定'}</div>
           <div><span class="k">注入方式：</span>${esc(a.how)}</div>
+          <div><span class="k">生效方式：</span>绑定后，下一次飞书调用会立即使用新账号，无需新开对话。</div>
           <div class="hint">${esc(a.shim)}</div>
           <div class="actions"><button class="danger" data-remove-agent="${esc(a.id)}">移除 Agent</button></div>
         </div>

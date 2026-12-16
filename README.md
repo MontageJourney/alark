@@ -25,7 +25,7 @@ Popover（点击菜单栏图标）：
 - 每个 Agent 一个 shim：`~/.alark/shims/<agent>/lark-cli` → `lark-cli --profile <App ID> "$@"`
 - 数据保存在 `~/.alark`；App Secret 只经 stdin 交给 `lark-cli`（由它存进 macOS Keychain），本工具不保存
 - 账号授权 token 过期（例如重启电脑后）会自动静默刷新，不需要重新登录；只有刷新 token 本身过期（长期未使用）才需要重新授权
-- 菜单栏常驻图标，不在程序坞显示：左键点击显示 **Popover**（Agent 独立卡片，显示当前连接账号；点按账号打开带遮罩的选择弹层，支持绑定、刷新、打开面板）；右键菜单可打开 Panel 或退出
+- 菜单栏常驻图标，不在程序坞显示：左键点击显示 **Popover**（Agent 独立卡片显示当前连接账号；点击「绑定」在当前卡片内向下展开 Lark 账号选择；Lark 区以连接树展示账号、Agent 与授权状态）；右键菜单可打开 Panel 或退出
 - **Panel** 保留完整管理功能（添加/登录账号、拖拽排序、移除 Agent 等），右上角「设置」可查看当前版本并检查更新
 
 ## 前置条件
@@ -36,7 +36,7 @@ Popover（点击菜单栏图标）：
 
 ## 安装
 
-- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.9.1-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
+- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.9.2-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
 - 或按下面的「从源码构建」自行构建
 
 ## 首次打开提示

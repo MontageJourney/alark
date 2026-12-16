@@ -20,41 +20,59 @@
   section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;flex:none}
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
   .sec-head h2{margin:0;font-size:13.5px;font-weight:650;letter-spacing:.01em}
-  .hint{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .muted{color:var(--dim);font-size:11.5px}
   .agent-list{display:flex;flex-direction:column;gap:9px}
-  .agent-card{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:color-mix(in srgb,var(--accent) 2%,var(--panel));transition:border-color .15s,box-shadow .15s}
-  .agent-card:hover{border-color:color-mix(in srgb,var(--accent) 32%,var(--line));box-shadow:0 2px 8px rgba(16,24,40,.05)}
-  .agent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
-  .agent-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .current{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:10.5px;color:var(--dim);white-space:nowrap}
-  .current .dot{width:6px;height:6px;border-radius:50%;background:var(--line);flex:none}
-  .current.on .dot{background:var(--ok)}
-  .current .cur-label{flex:none}
-  .current .cur-name{color:var(--text);font-weight:550;overflow:hidden;text-overflow:ellipsis;max-width:126px}
-  .current:not(.on) .cur-name{color:var(--dim);font-weight:400}
+  .agent-card{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:color-mix(in srgb,var(--accent) 2%,var(--panel));transition:border-color .15s,box-shadow .15s}
+  .agent-card:hover{border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+  .agent-card.expanded{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 3px 12px rgba(16,24,40,.06)}
+  .agent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .agent-name{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .agent-actions{display:flex;gap:8px;align-items:center}
-  .select-btn{flex:1;min-width:0;height:36px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font-size:12.5px;text-align:left}
-  .select-btn:hover{border-color:var(--accent)}
-  .select-btn .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .select-btn svg{flex:none;color:var(--dim)}
-  .bind-btn{height:36px;padding:0 14px;font-size:12.5px;border-radius:9px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);font-weight:550;white-space:nowrap}
-  .bind-btn:hover,.bind-btn.changed{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .bind-btn.changed:hover{filter:brightness(1.06)}
-  .lark-sec{padding:11px 12px 10px}
-  .lark-sec .sec-head{margin-bottom:7px}
-  .acc-list{display:flex;flex-direction:column;gap:6px;max-height:186px;overflow:auto}
-  .acc-row{border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:4px}
-  .acc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .acc-name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .id-tail{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:400;color:var(--dim)}
-  .acc-chips{display:flex;flex-wrap:wrap;gap:4px;min-height:17px}
-  .agent-chip{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--text);background:color-mix(in srgb,var(--accent) 7%,transparent)}
-  .pill{font-size:10px;padding:1px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap;flex:none}
-  .pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
-  .pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
-  .pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 10%,transparent)}
-  .pill.dim{color:var(--dim);border-color:var(--line)}
+  .bound-box{flex:1;min-width:0;height:36px;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--dim);font-size:12px}
+  .bound-box .dot{width:6px;height:6px;border-radius:50%;background:var(--line);flex:none}
+  .bound-box.on .dot{background:var(--ok)}
+  .bound-box .bound-label{font-size:10.5px;flex:none}
+  .bound-box .bound-name{color:var(--text);font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+  .bind-btn{height:36px;min-width:64px;padding:0 14px;font-size:12.5px;border-radius:9px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);font-weight:550;white-space:nowrap}
+  .bind-btn:hover,.bind-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .bind-btn.active:hover{filter:brightness(1.06)}
+  .bind-panel{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  .bind-title{font-size:10.5px;color:var(--dim);margin-bottom:6px}
+  .bind-options{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto}
+  .bind-option{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);text-align:left;color:var(--text)}
+  .bind-option:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+  .bind-option:disabled{opacity:.55;cursor:default}
+  .opt-radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:transparent}
+  .bind-option.current .opt-radio{background:var(--accent);border-color:var(--accent);color:#fff}
+  .opt-radio svg{width:11px;height:11px}
+  .opt-text{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+  .opt-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .opt-id{font-size:10px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .opt-current{font-size:9.5px;font-weight:500;color:var(--ok);margin-left:5px}
+  .opt-status{font-size:10px;flex:none}
+  .opt-status.ok{color:var(--ok)}
+  .opt-status.warn{color:var(--warn)}
+  .opt-status.bad{color:var(--bad)}
+  .opt-status.dim{color:var(--dim)}
+  .bind-option.unbind .opt-name{color:var(--dim);font-weight:500}
+  .bind-option.unbind .opt-id{font-family:inherit}
+  .lark-sec{padding:11px 12px 9px}
+  .lark-sec .sec-head{margin-bottom:4px}
+  .lark-tree{display:flex;flex-direction:column;max-height:196px;overflow:auto}
+  .lark-group{padding:6px 0 5px}
+  .lark-group + .lark-group{border-top:1px dashed var(--line)}
+  .lark-account{display:flex;align-items:center;gap:6px;min-width:0}
+  .status-dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--line)}
+  .status-dot.ok{background:var(--ok)} .status-dot.warn{background:var(--warn)} .status-dot.bad{background:var(--bad)} .status-dot.dim{background:var(--dim)}
+  .lark-account .acc-name{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .id-tail{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:400;color:var(--dim)}
+  .status-text{font-size:10px;flex:none;white-space:nowrap}
+  .status-text.ok{color:var(--ok)} .status-text.warn{color:var(--warn)} .status-text.bad{color:var(--bad)} .status-text.dim{color:var(--dim)}
+  .branches{margin:4px 0 0 3px;padding-left:13px;border-left:1.5px solid var(--line);display:flex;flex-direction:column;gap:2px}
+  .branch{position:relative;font-size:11px;line-height:1.55;color:var(--text)}
+  .branch::before{content:'';position:absolute;left:-13px;top:50%;width:11px;border-top:1.5px solid var(--line)}
+  .branch.empty{color:var(--dim)}
+  .branch.empty::before{border-top-style:dashed}
   footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 11px}
   .refresh-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dim)}
   .refresh-btn:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
@@ -64,26 +82,6 @@
   .open-btn:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .open-btn svg{width:13px;height:13px;opacity:.8}
   @keyframes spin{to{transform:rotate(360deg)}}
-  #picker{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px}
-  .picker-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.44);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  .picker-sheet{position:relative;width:100%;max-height:calc(100vh - 28px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.32);padding:12px}
-  .picker-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
-  .picker-head h3{margin:0;font-size:14px;font-weight:650}
-  .picker-head .sub{font-size:11px;color:var(--dim);margin-top:2px}
-  .picker-close{width:26px;height:26px;border:none;background:transparent;color:var(--dim);border-radius:7px;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:15px;line-height:1}
-  .picker-close:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--text)}
-  .pick-list{display:flex;flex-direction:column;gap:5px}
-  .pick-row{display:flex;align-items:center;gap:9px;width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left;color:var(--text)}
-  .pick-row:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
-  .pick-row.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
-  .pick-radio{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:transparent}
-  .pick-row.selected .pick-radio{background:var(--accent);border-color:var(--accent);color:#fff}
-  .pick-radio svg{width:12px;height:12px}
-  .pick-text{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
-  .pick-name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pick-id{font-size:10.5px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pick-tag{font-size:10px;color:var(--ok);margin-left:5px;font-weight:500}
-  .pick-row.none .pick-name{font-weight:550;color:var(--dim)}
   #toast{position:fixed;left:50%;bottom:46px;transform:translateX(-50%) translateY(10px);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;max-width:90%;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.14)}
   #toast.on{opacity:1;transform:translateX(-50%)}
 </style>
@@ -91,15 +89,12 @@
 <body>
 <main>
   <section class="agent-sec">
-    <div class="sec-head">
-      <h2>Agent</h2>
-      <span class="hint">绑定后下一次调用立即生效</span>
-    </div>
+    <div class="sec-head"><h2>Agent</h2></div>
     <div class="agent-list" id="agents"></div>
   </section>
   <section class="lark-sec">
     <div class="sec-head"><h2>Lark</h2></div>
-    <div class="acc-list" id="accounts"></div>
+    <div class="lark-tree" id="accounts"></div>
   </section>
 </main>
 <footer>
@@ -112,29 +107,15 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
   </button>
 </footer>
-
-<div id="picker" hidden>
-  <div class="picker-backdrop" data-picker-close></div>
-  <div class="picker-sheet" role="dialog" aria-modal="true" aria-label="选择 Lark 账号">
-    <div class="picker-head">
-      <div>
-        <h3>选择 Lark 账号</h3>
-        <div class="sub" id="picker-sub"></div>
-      </div>
-      <button class="picker-close" id="picker-close" data-picker-close aria-label="关闭">✕</button>
-    </div>
-    <div class="pick-list" id="picker-list"></div>
-  </div>
-</div>
 <div id="toast"></div>
 
 <script>
 const $ = (s) => document.querySelector(s)
 let state = null
-let pickerAgent = null
-const selectionDraft = {}
+let expandedAgent = null
+let binding = false
 
-function toast(msg, ms = 2400) {
+function toast(msg, ms = 2000) {
   const t = $('#toast')
   t.textContent = msg
   t.classList.add('on')
@@ -151,18 +132,11 @@ function statusOf(status) {
   if (s === 'expired' || s === 'invalid') return { cls: 'bad', label: '未授权' }
   return { cls: 'bad', label: s ? '未授权' : '未知' }
 }
-function pill(status) {
-  const st = statusOf(status)
-  return `<span class="pill ${st.cls}">${st.label}</span>`
-}
 async function api(path, body) {
   const res = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
   const j = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(j.error || res.statusText)
   return j
-}
-function selectedProfile(a) {
-  return Object.prototype.hasOwnProperty.call(selectionDraft, a.id) ? selectionDraft[a.id] : (a.bound || '')
 }
 function shortLabel(profile) {
   const acc = state.accounts.find((x) => x.profile === profile)
@@ -170,68 +144,74 @@ function shortLabel(profile) {
 }
 function renderAgents() {
   $('#agents').innerHTML = state.agents.map((a) => {
-    const selected = selectedProfile(a)
-    const boundLabel = a.bound ? shortLabel(a.bound) : '未绑定'
-    const changed = selected !== (a.bound || '')
-    return `
-      <div class="agent-card">
-        <div class="agent-head">
-          <div class="agent-name">${esc(a.name)}</div>
-          <div class="current ${a.bound ? 'on' : ''}" title="当前已绑定：${esc(boundLabel)}">
-            <span class="dot"></span><span class="cur-label">当前</span><span class="cur-name">${esc(boundLabel)}</span>
+    const expanded = expandedAgent === a.id
+    const bound = !!a.bound
+    const boundLabel = bound ? shortLabel(a.bound) : ''
+    let panel = ''
+    if (expanded) {
+      const options = state.accounts.map((acc) => {
+        const st = statusOf(acc.tokenStatus)
+        const current = a.bound === acc.profile
+        return `
+          <button class="bind-option ${current ? 'current' : ''}" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
+            <span class="opt-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="opt-text">
+              <span class="opt-name">${esc(acc.label)}${current ? '<span class="opt-current">当前</span>' : ''}</span>
+              <span class="opt-id">${esc(acc.profile)}</span>
+            </span>
+            <span class="opt-status ${st.cls}">${st.label}</span>
+          </button>`
+      }).join('')
+      panel = `
+        <div class="bind-panel">
+          <div class="bind-title">选择要绑定的 Lark 账号</div>
+          <div class="bind-options">
+            ${options}
+            <button class="bind-option unbind ${!a.bound ? 'current' : ''}" data-choose-agent="${esc(a.id)}" data-choose-profile="" ${binding ? 'disabled' : ''}>
+              <span class="opt-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span class="opt-text"><span class="opt-name">不绑定</span><span class="opt-id">解除该 Agent 的 Lark 账号绑定</span></span>
+            </button>
           </div>
-        </div>
+        </div>`
+    }
+    return `
+      <div class="agent-card ${expanded ? 'expanded' : ''}">
+        <div class="agent-head"><div class="agent-name">${esc(a.name)}</div></div>
         <div class="agent-actions">
-          <button class="select-btn" data-pick="${esc(a.id)}" title="选择要绑定的 Lark 账号">
-            <span class="label">${esc(shortLabel(selected))}</span>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <button class="bind-btn ${changed ? 'changed' : ''}" data-bind="${esc(a.id)}">绑定</button>
+          <div class="bound-box ${bound ? 'on' : ''}" title="当前连接的 Lark 账号">
+            <span class="dot"></span>
+            ${bound
+              ? `<span class="bound-label">已连接</span><span class="bound-name">${esc(boundLabel)}</span>`
+              : '<span class="bound-label">未绑定 Lark 账号</span>'}
+          </div>
+          <button class="bind-btn ${expanded ? 'active' : ''}" data-bind-toggle="${esc(a.id)}">${expanded ? '收起' : '绑定'}</button>
         </div>
+        ${panel}
       </div>`
   }).join('')
 }
 function renderAccounts() {
-  $('#accounts').innerHTML = state.accounts.length
-    ? state.accounts.map((a) => {
-        const bound = state.agents.filter((ag) => ag.bound === a.profile).map((ag) => ag.name)
-        return `
-          <div class="acc-row">
-            <div class="acc-top">
-              <span class="acc-name">${esc(a.label)} <span class="id-tail">· ${esc(tail(a.profile))}</span></span>
-              ${pill(a.tokenStatus)}
-            </div>
-            <div class="acc-chips">${bound.length ? bound.map((n) => `<span class="agent-chip">${esc(n)}</span>`).join('') : '<span class="muted">未绑定 Agent</span>'}</div>
-          </div>`
-      }).join('')
-    : '<span class="muted">还没有 Lark 账号，请在 Panel 中添加。</span>'
-}
-function renderPicker() {
-  const picker = $('#picker')
-  if (!pickerAgent) { picker.hidden = true; return }
-  const a = state.agents.find((x) => x.id === pickerAgent)
-  if (!a) { pickerAgent = null; picker.hidden = true; return }
-  const selected = selectedProfile(a)
-  $('#picker-sub').textContent = `为 ${a.name} 选择 · 选好后点击「绑定」`
-  const rows = [`
-    <button class="pick-row none ${selected === '' ? 'selected' : ''}" data-pick-agent="${esc(a.id)}" data-pick-profile="">
-      <span class="pick-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-      <span class="pick-text"><span class="pick-name">不绑定</span><span class="pick-id">该 Agent 暂不连接任何 Lark 账号</span></span>
-    </button>`]
-  for (const acc of state.accounts) {
-    const st = statusOf(acc.tokenStatus)
-    rows.push(`
-      <button class="pick-row ${selected === acc.profile ? 'selected' : ''}" data-pick-agent="${esc(a.id)}" data-pick-profile="${esc(acc.profile)}">
-        <span class="pick-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-        <span class="pick-text">
-          <span class="pick-name">${esc(acc.label)}${a.bound === acc.profile ? '<span class="pick-tag">当前已绑定</span>' : ''}</span>
-          <span class="pick-id">${esc(acc.profile)}</span>
-        </span>
-        <span class="pill ${st.cls}">${st.label}</span>
-      </button>`)
+  const host = $('#accounts')
+  if (!state.accounts.length) {
+    host.innerHTML = '<span class="muted">还没有 Lark 账号，请在 Panel 中添加。</span>'
+    return
   }
-  $('#picker-list').innerHTML = rows.join('')
-  picker.hidden = false
+  host.innerHTML = state.accounts.map((acc) => {
+    const bound = state.agents.filter((ag) => ag.bound === acc.profile)
+    const st = statusOf(acc.tokenStatus)
+    const branches = bound.length
+      ? bound.map((ag) => `<div class="branch">${esc(ag.name)}</div>`).join('')
+      : '<div class="branch empty">未绑定 Agent</div>'
+    return `
+      <div class="lark-group">
+        <div class="lark-account">
+          <span class="status-dot ${st.cls}" title="${st.label}"></span>
+          <span class="acc-name">${esc(acc.label)} <span class="id-tail">· ${esc(tail(acc.profile))}</span></span>
+          <span class="status-text ${st.cls}">${st.label}</span>
+        </div>
+        <div class="branches">${branches}</div>
+      </div>`
+  }).join('')
 }
 function fitWindow() {
   const main = document.querySelector('main')
@@ -246,48 +226,46 @@ function fitWindow() {
 function render() {
   renderAgents()
   renderAccounts()
-  renderPicker()
   fitWindow()
 }
 async function load(showNote = false) {
   try {
     state = await api('/api/state')
-    for (const id of Object.keys(selectionDraft)) if (!state.agents.some((a) => a.id === id)) delete selectionDraft[id]
-    if (pickerAgent && !state.agents.some((a) => a.id === pickerAgent)) pickerAgent = null
+    if (expandedAgent && !state.agents.some((a) => a.id === expandedAgent)) expandedAgent = null
     render()
     if (showNote) toast('已刷新')
   } catch (e) { toast(e.message) }
 }
-$('#agents').addEventListener('click', async (e) => {
-  const pick = e.target.closest('[data-pick]')
-  if (pick) {
-    pickerAgent = pick.dataset.pick
-    renderPicker()
+async function chooseAccount(agentId, profile) {
+  if (binding) return
+  const a = state.agents.find((x) => x.id === agentId)
+  if (!a) return
+  if ((a.bound || '') === (profile || '')) { expandedAgent = null; render(); return }
+  binding = true
+  render()
+  try {
+    await api('/api/bind', { agent: agentId, profile: profile || null })
+    expandedAgent = null
+    await load()
+    toast(profile ? `已绑定：${shortLabel(profile)}` : '已解除绑定')
+  } catch (e) { toast(e.message) } finally { binding = false; render() }
+}
+$('#agents').addEventListener('click', (e) => {
+  const toggle = e.target.closest('[data-bind-toggle]')
+  if (toggle) {
+    const id = toggle.dataset.bindToggle
+    expandedAgent = expandedAgent === id ? null : id
+    render()
     return
   }
-  const bind = e.target.closest('[data-bind]')
-  if (!bind) return
-  const id = bind.dataset.bind
-  const a = state.agents.find((x) => x.id === id)
-  const profile = selectedProfile(a) || null
-  try {
-    await api('/api/bind', { agent: id, profile })
-    delete selectionDraft[id]
-    await load()
-    toast(profile ? `${a.name} 已绑定，下一次调用生效` : `${a.name} 已解绑`)
-  } catch (err) { toast(err.message) }
-})
-$('#picker').addEventListener('click', (e) => {
-  const close = e.target.closest('[data-picker-close]')
-  if (close) { pickerAgent = null; render() ; return }
-  const row = e.target.closest('[data-pick-profile]')
-  if (!row) return
-  selectionDraft[row.dataset.pickAgent] = row.dataset.pickProfile
-  pickerAgent = null
-  render()
+  const opt = e.target.closest('[data-choose-agent]')
+  if (opt) chooseAccount(opt.dataset.chooseAgent, opt.dataset.chooseProfile)
 })
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && pickerAgent) { pickerAgent = null; render() }
+  if (e.key === 'Escape' && expandedAgent) { expandedAgent = null; render() }
+})
+window.addEventListener('blur', () => {
+  if (expandedAgent) { expandedAgent = null; render() }
 })
 window.addEventListener('focus', () => { if (state) load() })
 $('#refresh').onclick = async () => {
