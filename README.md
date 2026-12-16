@@ -12,6 +12,12 @@ Popover（点击菜单栏图标）：
 
 ![Alark Popover](docs/popover.png)
 
+## 20 秒演示视频
+
+[![Alark 20 秒功能演示](docs/alark-demo-cover.png)](docs/alark-demo-1080p60.mp4)
+
+纯代码生成的程序化功能介绍动画（Remotion，1080p60，19.8 秒）。所有账号名称、用户名与 App ID 均为「示例账号 / 示例用户 / cli_demo_…」演示数据，不含任何真实账号与个人信息。
+
 ## 功能
 
 - 统一管理多个飞书应用：添加、登录/续期、移除、授权状态
