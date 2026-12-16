@@ -99,8 +99,7 @@
   .badge{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--dim);flex:none;white-space:nowrap}
   .lark-card{padding:13px 15px;gap:5px}
   .lark-card .card-title{font-size:15px}
-  .lark-card .status-label{font-size:11.5px}
-  .lark-card .status-dot{width:8px;height:8px}
+  .lark-card .pill{font-size:12px;padding:3px 11px;font-weight:500}
   .card-sub{font-size:11.5px;color:var(--dim);padding-left:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .card-detail{border-top:1px dashed var(--line);margin-top:1px;padding-top:9px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;cursor:default}
   .card-detail[hidden]{display:none}
@@ -453,17 +452,16 @@ function renderAccounts() {
     return `
       <div class="rel-card lark-card ${expanded ? 'expanded' : ''}" draggable="true" data-account-card="${esc(a.profile)}" data-profile="${esc(a.profile)}" title="点击查看账号详情与登录">
         <div class="card-head">
-          <span class="status-dot ${st.cls}" role="img" title="${st.label}" aria-label="${st.label}"></span>
           <span class="card-title">${esc(a.label)} <span class="id-tail">· ${esc(tail(a.profile))}</span></span>
           ${a.active ? '<span class="badge">默认</span>' : ''}
-          <span class="status-label ${st.cls}">${st.label}</span>
+          ${pill(a.tokenStatus)}
           <svg class="card-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="card-sub">用户名：${esc(a.user || (a.tokenStatus === 'not-configured' ? '未登录' : '—'))}</div>
         <div class="card-detail" ${expanded ? '' : 'hidden'}>
           <div class="kv"><span class="k">用户名</span><span class="v">${esc(a.user || (a.tokenStatus === 'not-configured' ? '未登录' : '—'))}</span></div>
           <div class="kv"><span class="k">App ID</span><span class="v mono">${esc(a.profile)}</span></div>
-          <div class="kv"><span class="k">授权状态</span><span class="v" style="display:inline-flex;align-items:center;gap:6px">${statusDot(a.tokenStatus)}${st.label}</span></div>
+          <div class="kv"><span class="k">授权状态</span><span class="v">${pill(a.tokenStatus)}</span></div>
           <div class="detail-actions">
             <button class="primary" data-login="${esc(a.profile)}">${loginLabel}</button>
             <button class="danger" data-remove="${esc(a.profile)}">移除账号</button>
