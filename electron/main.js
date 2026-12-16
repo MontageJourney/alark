@@ -18,6 +18,8 @@ let lastPopoverBlur = 0
 const glassApplied = { popover: false, panel: false, settings: false }
 let settingsWin = null
 let popoverResizeTimer = null
+let popoverFadeTimer = null
+let popoverSlideOffset = 0
 let dockVisible = false
 let lastDockChange = 0
 let dockTimer = null
@@ -193,14 +195,15 @@ function createPopover() {
   popoverWin.webContents.once('did-finish-load', () => applyWindowGlass(popoverWin, 'popover', 18))
   attachExternalLinks(popoverWin)
   popoverWin.on('blur', () => {
-    if (quitting) return
+    if (quitting || !popoverWin || !popoverWin.isVisible()) return
+    if (popoverWin.webContents.isDevToolsOpened()) return
     lastPopoverBlur = Date.now()
-    if (!popoverWin.webContents.isDevToolsOpened()) popoverWin.hide()
+    hidePopover()
   })
   popoverWin.on('close', (event) => {
-    if (!quitting) { event.preventDefault(); popoverWin.hide() }
+    if (!quitting) { event.preventDefault(); hidePopover(true) }
   })
-  popoverWin.on('closed', () => { popoverWin = null })
+  popoverWin.on('closed', () => { popoverWin = null; stopPopoverFade(); popoverSlideOffset = 0 })
   return popoverWin
 }
 
@@ -217,24 +220,94 @@ function positionPopover() {
   const display = screen.getDisplayNearestPoint({ x: bounds.x, y: bounds.y })
   const area = display.workArea
   let x = Math.round(bounds.x + bounds.width / 2 - w / 2)
-  let y = Math.round(bounds.y + bounds.height + 6)
+  let y = Math.round(bounds.y + bounds.height + 6) + popoverSlideOffset
   x = Math.max(area.x + 8, Math.min(x, area.x + area.width - w - 8))
   y = Math.max(area.y + 8, Math.min(y, area.y + area.height - h - 8))
   popoverWin.setPosition(x, y, false)
 }
 
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3) }
+function stopPopoverFade() {
+  if (popoverFadeTimer) { clearInterval(popoverFadeTimer); popoverFadeTimer = null }
+}
+function hidePopover(instant = false) {
+  if (!popoverWin || popoverWin.isDestroyed()) return
+  stopPopoverFade()
+  if (!popoverWin.isVisible()) {
+    popoverSlideOffset = 0
+    try { popoverWin.setOpacity(1) } catch {}
+    return
+  }
+  if (instant || quitting || process.env.ALARK_NO_ANIM) {
+    popoverSlideOffset = 0
+    try { popoverWin.setOpacity(1) } catch {}
+    popoverWin.hide()
+    return
+  }
+  const fromOpacity = popoverWin.getOpacity()
+  const fromSlide = popoverSlideOffset
+  const start = Date.now()
+  const dur = 200
+  popoverFadeTimer = setInterval(() => {
+    if (!popoverWin || popoverWin.isDestroyed() || quitting) { stopPopoverFade(); return }
+    const t = Math.min(1, (Date.now() - start) / dur)
+    const e = t * t * (3 - 2 * t)
+    try { popoverWin.setOpacity(Math.max(0, fromOpacity * (1 - e))) } catch {}
+    popoverSlideOffset = fromSlide + (-5 - fromSlide) * e
+    positionPopover()
+    if (t >= 1) {
+      stopPopoverFade()
+      popoverSlideOffset = 0
+      popoverWin.hide()
+      try { popoverWin.setOpacity(1) } catch {}
+    }
+  }, 16)
+}
+
 function showPopover() {
   if (!srv) return
   if (!popoverWin) createPopover()
+  stopPopoverFade()
+  const wasVisible = popoverWin.isVisible()
+  if (!wasVisible) {
+    popoverSlideOffset = -8
+    try { popoverWin.setOpacity(0) } catch {}
+  }
   positionPopover()
-  popoverWin.show()
-  popoverWin.focus()
-  try { app.focus({ steal: true }) } catch {}
+  if (!wasVisible) {
+    popoverWin.show()
+    popoverWin.focus()
+    try { app.focus({ steal: true }) } catch {}
+  }
+  if (process.env.ALARK_NO_ANIM) {
+    popoverSlideOffset = 0
+    try { popoverWin.setOpacity(1) } catch {}
+    positionPopover()
+    return
+  }
+  const fromOpacity = wasVisible ? popoverWin.getOpacity() : 0
+  const fromSlide = wasVisible ? popoverSlideOffset : -8
+  const start = Date.now()
+  const dur = 280
+  popoverFadeTimer = setInterval(() => {
+    if (!popoverWin || popoverWin.isDestroyed() || quitting) { stopPopoverFade(); return }
+    const t = Math.min(1, (Date.now() - start) / dur)
+    const e = easeOutCubic(t)
+    try { popoverWin.setOpacity(fromOpacity + (1 - fromOpacity) * e) } catch {}
+    popoverSlideOffset = fromSlide * (1 - e)
+    positionPopover()
+    if (t >= 1) {
+      stopPopoverFade()
+      popoverSlideOffset = 0
+      try { popoverWin.setOpacity(1) } catch {}
+      positionPopover()
+    }
+  }, 16)
 }
 
 function togglePopover() {
   if (!popoverWin) return
-  if (popoverWin.isVisible()) { popoverWin.hide(); return }
+  if (popoverWin.isVisible()) { hidePopover(); return }
   // Clicking the tray icon makes the popover lose focus just before the click
   // event; don't immediately reopen it in that case.
   if (Date.now() - lastPopoverBlur < 300) return
@@ -317,9 +390,6 @@ function setupAppMenu() {
         sep,
         { label: '设置…', accelerator: 'Command+,', click: () => openSettingsWindow() },
         sep,
-        { label: '添加飞书账号…', accelerator: 'Command+Shift+N', click: () => sendPanelAction('add-account') },
-        { label: '添加 Agent…', accelerator: 'Command+Shift+A', click: () => sendPanelAction('add-agent') },
-        sep,
         { role: 'hide', label: '隐藏 Alark' },
         { role: 'hideOthers', label: '隐藏其他' },
         { role: 'unhide', label: '全部显示' },
@@ -330,12 +400,8 @@ function setupAppMenu() {
     {
       label: '文件',
       submenu: [
-        { label: '打开 Panel', click: () => showPanel() },
-        sep,
-        { label: '添加飞书账号…', click: () => sendPanelAction('add-account') },
-        { label: '添加 Agent…', click: () => sendPanelAction('add-agent') },
-        sep,
-        { role: 'close', label: '关闭窗口' },
+        { label: '添加飞书账号…', accelerator: 'Command+Shift+N', click: () => sendPanelAction('add-account') },
+        { label: '添加 Agent…', accelerator: 'Command+Shift+A', click: () => sendPanelAction('add-agent') },
       ],
     },
     {
@@ -364,10 +430,6 @@ function setupAppMenu() {
       label: '窗口',
       submenu: [
         { role: 'minimize', label: '最小化' },
-        { role: 'zoom', label: '缩放' },
-        sep,
-        { label: '打开 Panel', click: () => showPanel() },
-        { label: '设置…', click: () => openSettingsWindow() },
       ],
     },
     {
@@ -405,9 +467,9 @@ if (!gotLock) {
   })
   ipcMain.on('alark:open-panel', () => {
     showPanel()
-    if (popoverWin) popoverWin.hide()
+    hidePopover()
   })
-  ipcMain.on('alark:hide-popover', () => { if (popoverWin) popoverWin.hide() })
+  ipcMain.on('alark:hide-popover', () => { hidePopover() })
   ipcMain.on('alark:resize-popover', (event, height) => {
     if (!popoverWin || event.sender !== popoverWin.webContents) return
     const h = Number(height)
@@ -419,7 +481,6 @@ if (!gotLock) {
     const fromH = curH
     const start = Date.now()
     const dur = Math.min(480, Math.max(280, 260 + Math.abs(next - fromH) * 0.9))
-    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
     popoverResizeTimer = setInterval(() => {
       if (!popoverWin || popoverWin.isDestroyed() || quitting) { clearInterval(popoverResizeTimer); popoverResizeTimer = null; return }
       const t = Math.min(1, (Date.now() - start) / dur)
@@ -450,5 +511,5 @@ if (!gotLock) {
   // On macOS keep running in the menu bar even when windows are closed.
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
   app.on('activate', () => { showPanel() })
-  app.on('before-quit', () => { quitting = true; if (popoverResizeTimer) clearInterval(popoverResizeTimer); srv?.close?.() })
+  app.on('before-quit', () => { quitting = true; if (popoverResizeTimer) clearInterval(popoverResizeTimer); stopPopoverFade(); srv?.close?.() })
 }
