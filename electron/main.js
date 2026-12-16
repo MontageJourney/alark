@@ -2,6 +2,7 @@
 import { app, BrowserWindow, shell, Tray, Menu, nativeImage, ipcMain, screen, net } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import liquidGlass from 'electron-liquid-glass'
 import { startServer } from '../server.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -13,6 +14,10 @@ let panelWin = null
 let popoverWin = null
 let quitting = false
 let lastPopoverBlur = 0
+let popoverGlassApplied = false
+let dockVisible = false
+let lastDockChange = 0
+let dockTimer = null
 
 function attachExternalLinks(win) {
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -25,6 +30,47 @@ function attachExternalLinks(win) {
       if (/^https?:\/\//.test(url)) shell.openExternal(url)
     }
   })
+}
+
+function panelIsOpen() {
+  return !!(panelWin && (panelWin.isVisible() || panelWin.isMinimized()))
+}
+
+// Panel behaves like a regular app window: while it is open the app shows a
+// Dock icon; once it is closed (hidden) Alark returns to menu-bar-only mode.
+function syncDock() {
+  if (process.platform !== 'darwin' || !app.dock) return
+  clearTimeout(dockTimer)
+  if (panelIsOpen()) {
+    if (!dockVisible) {
+      dockVisible = true
+      lastDockChange = Date.now()
+      try { Promise.resolve(app.dock.show()).catch(() => { dockVisible = false }) } catch { dockVisible = false }
+    }
+  } else if (dockVisible) {
+    // Electron: dock.hide() within one second of another dock call is ignored.
+    const wait = Math.max(0, 1100 - (Date.now() - lastDockChange))
+    dockTimer = setTimeout(() => {
+      if (panelIsOpen()) return
+      dockVisible = false
+      lastDockChange = Date.now()
+      try { app.dock.hide() } catch {}
+    }, wait)
+  }
+}
+
+async function presentPanel() {
+  if (!panelWin) return
+  if (process.platform === 'darwin' && app.dock && !dockVisible) {
+    dockVisible = true
+    lastDockChange = Date.now()
+    try { await app.dock.show() } catch { dockVisible = false }
+  }
+  if (panelWin.isMinimized()) panelWin.restore()
+  panelWin.show()
+  panelWin.focus()
+  try { app.focus({ steal: true }) } catch {}
+  syncDock()
 }
 
 function createPanel() {
@@ -40,16 +86,36 @@ function createPanel() {
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
   panelWin.once('ready-to-show', () => {
-    if (!quitting) { panelWin.show(); panelWin.focus() }
+    if (!quitting) presentPanel()
   })
   panelWin.loadURL(`${srv.url}/`)
   attachExternalLinks(panelWin)
   // Closing the window hides it; the app keeps running in the menu bar.
   panelWin.on('close', (event) => {
-    if (!quitting) { event.preventDefault(); panelWin.hide() }
+    if (!quitting) { event.preventDefault(); panelWin.hide(); syncDock() }
   })
-  panelWin.on('closed', () => { panelWin = null })
+  panelWin.on('closed', () => { panelWin = null; syncDock() })
+  for (const ev of ['show', 'hide', 'minimize', 'restore']) panelWin.on(ev, syncDock)
   return panelWin
+}
+
+// Real macOS 26+ Liquid Glass (NSGlassEffectView) through electron-liquid-glass;
+// falls back to the native NSVisualEffectView material on older systems.
+function applyPopoverGlass() {
+  if (!popoverWin || popoverGlassApplied || process.platform !== 'darwin') return
+  try {
+    if (liquidGlass && liquidGlass.isGlassSupported && liquidGlass.isGlassSupported()) {
+      const id = liquidGlass.addView(popoverWin.getNativeWindowHandle(), { cornerRadius: 18 })
+      if (id >= 0) {
+        popoverGlassApplied = true
+        console.log('[alark] native Liquid Glass applied, id=', id)
+        return
+      }
+    }
+  } catch (err) {
+    console.error('[alark] native Liquid Glass failed:', err?.message || err)
+  }
+  try { popoverWin.setVibrancy('popover'); popoverGlassApplied = true } catch {}
 }
 
 function createPopover() {
@@ -67,11 +133,14 @@ function createPopover() {
     skipTaskbar: true,
     alwaysOnTop: true,
     hasShadow: true,
-    backgroundColor: '#f4f5f7',
+    transparent: true,
+    backgroundColor: '#00000000',
+    roundedCorners: true,
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
   popoverWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
   popoverWin.loadURL(`${srv.url}/popover`)
+  popoverWin.webContents.once('did-finish-load', () => applyPopoverGlass())
   attachExternalLinks(popoverWin)
   popoverWin.on('blur', () => {
     if (quitting) return
@@ -87,11 +156,8 @@ function createPopover() {
 
 function showPanel() {
   if (!srv) return
-  if (!panelWin) createPanel()
-  if (panelWin.isMinimized()) panelWin.restore()
-  panelWin.show()
-  panelWin.focus()
-  try { app.focus({ steal: true }) } catch {}
+  if (!panelWin) { createPanel(); return }
+  presentPanel()
 }
 
 function positionPopover() {

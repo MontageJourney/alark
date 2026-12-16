@@ -5,20 +5,37 @@
 <title>Alark</title>
 <style>
   :root{
-    --bg:#f4f5f7; --panel:#fff; --line:#e4e7ec; --text:#16181d; --dim:#6b7280;
+    --text:#14161b; --dim:#5f6775;
     --accent:#2563eb; --ok:#0f9d58; --warn:#b45309; --bad:#c0392b;
+    --line:rgba(15,23,42,.12);
+    --glass:rgba(247,249,252,.12);
+    --panel:rgba(255,255,255,.32);
+    --field-bg:rgba(255,255,255,.34);
+    --option-bg:rgba(255,255,255,.58);
+    --border-strong:rgba(255,255,255,.70);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0f1115; --panel:#171a20; --line:#2a2e37; --text:#e8eaee; --dim:#98a2b3; --accent:#6ea8fe; }
+    :root{
+      --text:#f2f4f8; --dim:#a7b0bf;
+      --accent:#7db4ff; --ok:#38d39f; --warn:#f5b95e; --bad:#ff8078;
+      --line:rgba(255,255,255,.13);
+      --glass:rgba(23,26,33,.22);
+      --panel:rgba(36,40,49,.42);
+      --field-bg:rgba(255,255,255,.06);
+      --option-bg:rgba(255,255,255,.09);
+      --border-strong:rgba(255,255,255,.12);
+    }
   }
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  body{margin:0;background:transparent;color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+  #shell{position:relative;height:100%;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),var(--glass);border:1px solid var(--border-strong);box-shadow:0 0 0 .5px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.5)}
+  @media (prefers-color-scheme: dark){#shell{background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),var(--glass);box-shadow:0 0 0 .5px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}}
   [hidden]{display:none!important}
   button{font:inherit;cursor:pointer}
   button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 12px 0}
-  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;flex:none}
+  section{background:var(--panel);border:1px solid var(--border-strong);border-radius:14px;padding:12px 12px 11px;flex:none;box-shadow:0 1px 2px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.35)}
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
   .sec-head h2{margin:0;font-size:13.5px;font-weight:650;letter-spacing:.01em}
   .muted{color:var(--dim);font-size:11.5px}
@@ -28,9 +45,9 @@
   .agent-card.expanded{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 3px 12px rgba(16,24,40,.06)}
   .agent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
   .agent-name{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .account-trigger{width:100%;height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);text-align:left;transition:border-color .15s,background .15s,box-shadow .15s}
-  .account-trigger:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--panel)}
-  .account-trigger.open{border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+  .account-trigger{width:100%;height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);color:var(--text);text-align:left;transition:border-color .15s,background .15s,box-shadow .15s}
+  .account-trigger:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--option-bg)}
+  .account-trigger.open{border-color:var(--accent);background:var(--option-bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
   .account-trigger .bound-main{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
   .bound-main .dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
   .bound-main .dot.on{background:var(--ok)}
@@ -40,16 +57,12 @@
   .account-trigger.open .chev{transform:rotate(180deg);color:var(--accent)}
   .bind-panel{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
   .bind-options{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
-  .bind-option{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);text-align:left;color:var(--text)}
-  .bind-option:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+  .bind-option{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--option-bg);text-align:left;color:var(--text)}
+  .bind-option:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--option-bg))}
   .bind-option:disabled{opacity:.55;cursor:default}
-  .opt-radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:transparent}
-  .bind-option.current .opt-radio{background:var(--accent);border-color:var(--accent);color:#fff}
-  .opt-radio svg{width:11px;height:11px}
-  .opt-text{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+    .opt-text{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
   .opt-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .opt-id{font-size:10px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .opt-current{font-size:9.5px;font-weight:500;color:var(--ok);margin-left:5px}
   .bind-option.unbind .opt-name{color:var(--dim);font-weight:500}
   .bind-option.unbind .opt-id{font-family:inherit}
   .bind-option .status-dot{flex:none}
@@ -78,11 +91,12 @@
   .open-btn:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .open-btn svg{width:13px;height:13px;opacity:.8}
   @keyframes spin{to{transform:rotate(360deg)}}
-  #toast{position:fixed;left:50%;bottom:46px;transform:translateX(-50%) translateY(10px);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;max-width:90%;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  #toast{position:fixed;left:50%;bottom:46px;transform:translateX(-50%) translateY(10px);background:var(--panel);border:1px solid var(--border-strong);border-radius:10px;padding:7px 11px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;max-width:90%;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.18)}
   #toast.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
+<div id="shell">
 <main>
   <section class="agent-sec">
     <div class="sec-head"><h2>Agent</h2></div>
@@ -107,6 +121,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
   </button>
 </footer>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -153,28 +168,22 @@ function renderAgents() {
     const boundLabel = bound ? shortLabel(a.bound) : ''
     let panel = ''
     if (expanded) {
-      const options = state.accounts.map((acc) => {
-        const current = a.bound === acc.profile
-        return `
-          <button class="bind-option ${current ? 'current' : ''}" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
-            <span class="opt-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-            <span class="opt-text">
-              <span class="opt-name">${esc(acc.label)}${current ? '<span class="opt-current">当前</span>' : ''}</span>
-              <span class="opt-id">${esc(acc.profile)}</span>
-            </span>
-            ${statusDot(acc.tokenStatus)}
-          </button>`
-      }).join('')
-      panel = `
-        <div class="bind-panel">
-          <div class="bind-options">
-            ${options}
-            <button class="bind-option unbind ${!a.bound ? 'current' : ''}" data-choose-agent="${esc(a.id)}" data-choose-profile="" ${binding ? 'disabled' : ''}>
-              <span class="opt-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-              <span class="opt-text"><span class="opt-name">不绑定</span><span class="opt-id">解除该 Agent 的 Lark 账号绑定</span></span>
-            </button>
-          </div>
-        </div>`
+      // The current account stays in the box above; only show other accounts below it.
+      const others = state.accounts.filter((acc) => acc.profile !== a.bound)
+      const options = others.map((acc) => `
+        <button class="bind-option" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
+          <span class="opt-text">
+            <span class="opt-name">${esc(acc.label)} <span class="id-tail">· ${esc(tail(acc.profile))}</span></span>
+            <span class="opt-id">${esc(acc.profile)}</span>
+          </span>
+          ${statusDot(acc.tokenStatus)}
+        </button>`).join('')
+      const unbind = a.bound
+        ? `<button class="bind-option unbind" data-choose-agent="${esc(a.id)}" data-choose-profile="" ${binding ? 'disabled' : ''}>
+             <span class="opt-text"><span class="opt-name">不绑定</span><span class="opt-id">解除当前 Lark 账号绑定</span></span>
+           </button>`
+        : ''
+      panel = `<div class="bind-panel"><div class="bind-options">${options}${unbind}</div></div>`
     }
     return `
       <div class="agent-card ${expanded ? 'expanded' : ''}">
