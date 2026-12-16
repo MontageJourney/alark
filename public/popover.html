@@ -9,88 +9,130 @@
     --accent:#2563eb; --ok:#0f9d58; --warn:#b45309; --bad:#c0392b;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0f1115; --panel:#171a20; --line:#272b33; --text:#e8eaee; --dim:#98a2b3; --accent:#6ea8fe; }
+    :root{ --bg:#0f1115; --panel:#171a20; --line:#2a2e37; --text:#e8eaee; --dim:#98a2b3; --accent:#6ea8fe; }
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  [hidden]{display:none!important}
+  button{font:inherit;cursor:pointer}
   main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 12px 0}
-  section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;flex:none}
-  section.accounts{flex:1;min-height:0;display:flex;flex-direction:column}
-  .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .sec-head h2{margin:0;font-size:13px;font-weight:650;letter-spacing:.02em}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;flex:none}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .sec-head h2{margin:0;font-size:13.5px;font-weight:650;letter-spacing:.01em}
+  .hint{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .muted{color:var(--dim);font-size:11.5px}
-  .agent-row{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:7px;position:relative}
-  .agent-row:last-child{margin-bottom:0}
-  .agent-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
-  .dropdown{position:relative;min-width:0}
-  .dropdown-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;font:inherit;font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer;text-align:left}
-  .dropdown-btn:hover{border-color:var(--accent)}
-  .dropdown-btn .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dropdown-btn svg{color:var(--dim);flex:none}
-  .dropdown-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px rgba(16,24,40,.18);padding:5px;display:flex;flex-direction:column;gap:3px;min-width:238px;width:max-content;max-width:calc(100vw - 24px);max-height:240px;overflow:auto}
-  .dropdown-menu[hidden]{display:none}
-  .dropdown-option{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:7px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);cursor:pointer;text-align:left;font:inherit}
-  .dropdown-option:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
-  .dropdown-option.selected{background:color-mix(in srgb,var(--accent) 11%,transparent)}
-  .dropdown-option .opt-name{font-size:12.5px;font-weight:550}
-  .dropdown-option .opt-id{font-size:10.5px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .dropdown-option.none{font-size:12px}
-  button{font:inherit;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);padding:6px 11px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
-  button:hover{border-color:var(--accent);color:var(--accent)}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  button.primary:hover{filter:brightness(1.05);color:#fff}
-  button:disabled{opacity:.45;cursor:default}
-  .bind-btn{padding:6px 12px;font-size:12px;white-space:nowrap}
-  .pill{font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap;flex:none}
+  .agent-list{display:flex;flex-direction:column;gap:9px}
+  .agent-card{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:color-mix(in srgb,var(--accent) 2%,var(--panel));transition:border-color .15s,box-shadow .15s}
+  .agent-card:hover{border-color:color-mix(in srgb,var(--accent) 32%,var(--line));box-shadow:0 2px 8px rgba(16,24,40,.05)}
+  .agent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .agent-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .current{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:10.5px;color:var(--dim);white-space:nowrap}
+  .current .dot{width:6px;height:6px;border-radius:50%;background:var(--line);flex:none}
+  .current.on .dot{background:var(--ok)}
+  .current .cur-label{flex:none}
+  .current .cur-name{color:var(--text);font-weight:550;overflow:hidden;text-overflow:ellipsis;max-width:126px}
+  .current:not(.on) .cur-name{color:var(--dim);font-weight:400}
+  .agent-actions{display:flex;gap:8px;align-items:center}
+  .select-btn{flex:1;min-width:0;height:36px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font-size:12.5px;text-align:left}
+  .select-btn:hover{border-color:var(--accent)}
+  .select-btn .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .select-btn svg{flex:none;color:var(--dim)}
+  .bind-btn{height:36px;padding:0 14px;font-size:12.5px;border-radius:9px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);font-weight:550;white-space:nowrap}
+  .bind-btn:hover,.bind-btn.changed{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .bind-btn.changed:hover{filter:brightness(1.06)}
+  .lark-sec{padding:11px 12px 10px}
+  .lark-sec .sec-head{margin-bottom:7px}
+  .acc-list{display:flex;flex-direction:column;gap:6px;max-height:186px;overflow:auto}
+  .acc-row{border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:4px}
+  .acc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .acc-name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .id-tail{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:400;color:var(--dim)}
+  .acc-chips{display:flex;flex-wrap:wrap;gap:4px;min-height:17px}
+  .agent-chip{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--text);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .pill{font-size:10px;padding:1px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap;flex:none}
   .pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
   .pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
   .pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 10%,transparent)}
   .pill.dim{color:var(--dim);border-color:var(--line)}
-  .acc-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:7px}
-  .acc-row{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
-  .acc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .acc-name{font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .id-tail{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:400;color:var(--dim)}
-  .acc-chips{display:flex;flex-wrap:wrap;gap:4px}
-  .agent-chip{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--text);background:color-mix(in srgb,var(--accent) 7%,transparent)}
-  footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 12px}
-  .refresh-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+  footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 11px}
+  .refresh-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dim)}
+  .refresh-btn:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .refresh-btn svg{width:14px;height:14px}
   .refresh-btn.spinning svg{animation:spin .8s linear infinite}
+  .open-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:6px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dim)}
+  .open-btn:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+  .open-btn svg{width:13px;height:13px;opacity:.8}
   @keyframes spin{to{transform:rotate(360deg)}}
-  #toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%) translateY(10px);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;max-width:90%;z-index:50}
+  #picker{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px}
+  .picker-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.44);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .picker-sheet{position:relative;width:100%;max-height:calc(100vh - 28px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.32);padding:12px}
+  .picker-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+  .picker-head h3{margin:0;font-size:14px;font-weight:650}
+  .picker-head .sub{font-size:11px;color:var(--dim);margin-top:2px}
+  .picker-close{width:26px;height:26px;border:none;background:transparent;color:var(--dim);border-radius:7px;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:15px;line-height:1}
+  .picker-close:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--text)}
+  .pick-list{display:flex;flex-direction:column;gap:5px}
+  .pick-row{display:flex;align-items:center;gap:9px;width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left;color:var(--text)}
+  .pick-row:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+  .pick-row.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+  .pick-radio{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:transparent}
+  .pick-row.selected .pick-radio{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pick-radio svg{width:12px;height:12px}
+  .pick-text{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+  .pick-name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick-id{font-size:10.5px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick-tag{font-size:10px;color:var(--ok);margin-left:5px;font-weight:500}
+  .pick-row.none .pick-name{font-weight:550;color:var(--dim)}
+  #toast{position:fixed;left:50%;bottom:46px;transform:translateX(-50%) translateY(10px);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;max-width:90%;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.14)}
   #toast.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
 <main>
-  <section>
-    <div class="sec-head"><h2>Agent</h2></div>
-    <div id="agents"></div>
-  </section>
-  <section class="accounts">
+  <section class="agent-sec">
     <div class="sec-head">
-      <h2>飞书账号</h2>
-      <span class="muted" id="accounts-stat"></span>
+      <h2>Agent</h2>
+      <span class="hint">绑定后下一次调用立即生效</span>
     </div>
+    <div class="agent-list" id="agents"></div>
+  </section>
+  <section class="lark-sec">
+    <div class="sec-head"><h2>Lark</h2></div>
     <div class="acc-list" id="accounts"></div>
   </section>
 </main>
 <footer>
-  <button id="refresh" class="refresh-btn">
+  <button id="refresh" class="refresh-btn" title="刷新账号与绑定状态">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
     刷新
   </button>
-  <button id="open-panel" class="primary">打开 Panel</button>
+  <button id="open-panel" class="open-btn" title="打开完整 Panel 面板">
+    打开面板
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+  </button>
 </footer>
+
+<div id="picker" hidden>
+  <div class="picker-backdrop" data-picker-close></div>
+  <div class="picker-sheet" role="dialog" aria-modal="true" aria-label="选择 Lark 账号">
+    <div class="picker-head">
+      <div>
+        <h3>选择 Lark 账号</h3>
+        <div class="sub" id="picker-sub"></div>
+      </div>
+      <button class="picker-close" id="picker-close" data-picker-close aria-label="关闭">✕</button>
+    </div>
+    <div class="pick-list" id="picker-list"></div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
 const $ = (s) => document.querySelector(s)
 let state = null
+let pickerAgent = null
 const selectionDraft = {}
-let openDropdown = null
 
 function toast(msg, ms = 2400) {
   const t = $('#toast')
@@ -126,57 +168,31 @@ function shortLabel(profile) {
   const acc = state.accounts.find((x) => x.profile === profile)
   return acc ? `${acc.label} · ${tail(acc.profile)}` : '不绑定'
 }
-function render() {
-  const agentHost = $('#agents')
-  agentHost.innerHTML = state.agents.map((a) => {
+function renderAgents() {
+  $('#agents').innerHTML = state.agents.map((a) => {
     const selected = selectedProfile(a)
-    const isOpen = openDropdown === a.id
-    const options = [`<button class="dropdown-option none ${selected === '' ? 'selected' : ''}" data-choice="${esc(a.id)}" data-profile="">不绑定</button>`]
-      .concat(state.accounts.map((acc) => `
-        <button class="dropdown-option ${selected === acc.profile ? 'selected' : ''}" data-choice="${esc(a.id)}" data-profile="${esc(acc.profile)}">
-          <span class="opt-name">${esc(acc.label)}</span>
-          <span class="opt-id">${esc(acc.profile)}</span>
-        </button>`)).join('')
+    const boundLabel = a.bound ? shortLabel(a.bound) : '未绑定'
+    const changed = selected !== (a.bound || '')
     return `
-      <div class="agent-row">
-        <div class="agent-name">${esc(a.name)}</div>
-        <div class="dropdown">
-          <button class="dropdown-btn" data-dropdown="${esc(a.id)}" aria-haspopup="listbox">
-            <span class="label">${esc(shortLabel(selected))}</span>
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="dropdown-menu" ${isOpen ? '' : 'hidden'}>${options}</div>
+      <div class="agent-card">
+        <div class="agent-head">
+          <div class="agent-name">${esc(a.name)}</div>
+          <div class="current ${a.bound ? 'on' : ''}" title="当前已绑定：${esc(boundLabel)}">
+            <span class="dot"></span><span class="cur-label">当前</span><span class="cur-name">${esc(boundLabel)}</span>
+          </div>
         </div>
-        <button class="bind-btn" data-bind="${esc(a.id)}">绑定</button>
+        <div class="agent-actions">
+          <button class="select-btn" data-pick="${esc(a.id)}" title="选择要绑定的 Lark 账号">
+            <span class="label">${esc(shortLabel(selected))}</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button class="bind-btn ${changed ? 'changed' : ''}" data-bind="${esc(a.id)}">绑定</button>
+        </div>
       </div>`
   }).join('')
-
-  agentHost.querySelectorAll('[data-dropdown]').forEach((b) => b.onclick = (e) => {
-    e.stopPropagation()
-    const id = b.dataset.dropdown
-    openDropdown = openDropdown === id ? null : id
-    render()
-  })
-  agentHost.querySelectorAll('[data-choice]').forEach((b) => b.onclick = (e) => {
-    e.stopPropagation()
-    selectionDraft[b.dataset.choice] = b.dataset.profile
-    openDropdown = null
-    render()
-  })
-  agentHost.querySelectorAll('[data-bind]').forEach((b) => b.onclick = async () => {
-    const id = b.dataset.bind
-    const a = state.agents.find((x) => x.id === id)
-    const profile = selectedProfile(a) || null
-    try {
-      await api('/api/bind', { agent: id, profile })
-      delete selectionDraft[id]
-      await load()
-      toast(profile ? `${a.name} 已绑定，下一次调用生效` : `${a.name} 已解绑`)
-    } catch (e) { toast(e.message) }
-  })
-
-  const accHost = $('#accounts')
-  accHost.innerHTML = state.accounts.length
+}
+function renderAccounts() {
+  $('#accounts').innerHTML = state.accounts.length
     ? state.accounts.map((a) => {
         const bound = state.agents.filter((ag) => ag.bound === a.profile).map((ag) => ag.name)
         return `
@@ -188,18 +204,91 @@ function render() {
             <div class="acc-chips">${bound.length ? bound.map((n) => `<span class="agent-chip">${esc(n)}</span>`).join('') : '<span class="muted">未绑定 Agent</span>'}</div>
           </div>`
       }).join('')
-    : '<span class="muted">还没有飞书账号，请在 Panel 中添加。</span>'
-  $('#accounts-stat').textContent = `共 ${state.accounts.length} 个账号`
+    : '<span class="muted">还没有 Lark 账号，请在 Panel 中添加。</span>'
+}
+function renderPicker() {
+  const picker = $('#picker')
+  if (!pickerAgent) { picker.hidden = true; return }
+  const a = state.agents.find((x) => x.id === pickerAgent)
+  if (!a) { pickerAgent = null; picker.hidden = true; return }
+  const selected = selectedProfile(a)
+  $('#picker-sub').textContent = `为 ${a.name} 选择 · 选好后点击「绑定」`
+  const rows = [`
+    <button class="pick-row none ${selected === '' ? 'selected' : ''}" data-pick-agent="${esc(a.id)}" data-pick-profile="">
+      <span class="pick-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      <span class="pick-text"><span class="pick-name">不绑定</span><span class="pick-id">该 Agent 暂不连接任何 Lark 账号</span></span>
+    </button>`]
+  for (const acc of state.accounts) {
+    const st = statusOf(acc.tokenStatus)
+    rows.push(`
+      <button class="pick-row ${selected === acc.profile ? 'selected' : ''}" data-pick-agent="${esc(a.id)}" data-pick-profile="${esc(acc.profile)}">
+        <span class="pick-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+        <span class="pick-text">
+          <span class="pick-name">${esc(acc.label)}${a.bound === acc.profile ? '<span class="pick-tag">当前已绑定</span>' : ''}</span>
+          <span class="pick-id">${esc(acc.profile)}</span>
+        </span>
+        <span class="pill ${st.cls}">${st.label}</span>
+      </button>`)
+  }
+  $('#picker-list').innerHTML = rows.join('')
+  picker.hidden = false
+}
+function fitWindow() {
+  const main = document.querySelector('main')
+  const footer = document.querySelector('footer')
+  if (!main || !footer) return
+  const cs = getComputedStyle(main)
+  const gap = parseFloat(cs.rowGap || '10') || 10
+  const secH = [...main.children].reduce((sum, el) => sum + el.getBoundingClientRect().height, 0)
+  const total = Math.ceil(parseFloat(cs.paddingTop || '0') + secH + gap * Math.max(0, main.children.length - 1) + footer.getBoundingClientRect().height) + 2
+  if (window.alark && window.alark.resizePopover) window.alark.resizePopover(total)
+}
+function render() {
+  renderAgents()
+  renderAccounts()
+  renderPicker()
+  fitWindow()
 }
 async function load(showNote = false) {
   try {
     state = await api('/api/state')
     for (const id of Object.keys(selectionDraft)) if (!state.agents.some((a) => a.id === id)) delete selectionDraft[id]
+    if (pickerAgent && !state.agents.some((a) => a.id === pickerAgent)) pickerAgent = null
     render()
     if (showNote) toast('已刷新')
   } catch (e) { toast(e.message) }
 }
-document.addEventListener('click', () => { if (openDropdown !== null) { openDropdown = null; render() } })
+$('#agents').addEventListener('click', async (e) => {
+  const pick = e.target.closest('[data-pick]')
+  if (pick) {
+    pickerAgent = pick.dataset.pick
+    renderPicker()
+    return
+  }
+  const bind = e.target.closest('[data-bind]')
+  if (!bind) return
+  const id = bind.dataset.bind
+  const a = state.agents.find((x) => x.id === id)
+  const profile = selectedProfile(a) || null
+  try {
+    await api('/api/bind', { agent: id, profile })
+    delete selectionDraft[id]
+    await load()
+    toast(profile ? `${a.name} 已绑定，下一次调用生效` : `${a.name} 已解绑`)
+  } catch (err) { toast(err.message) }
+})
+$('#picker').addEventListener('click', (e) => {
+  const close = e.target.closest('[data-picker-close]')
+  if (close) { pickerAgent = null; render() ; return }
+  const row = e.target.closest('[data-pick-profile]')
+  if (!row) return
+  selectionDraft[row.dataset.pickAgent] = row.dataset.pickProfile
+  pickerAgent = null
+  render()
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && pickerAgent) { pickerAgent = null; render() }
+})
 window.addEventListener('focus', () => { if (state) load() })
 $('#refresh').onclick = async () => {
   const btn = $('#refresh')

@@ -55,8 +55,8 @@ function createPanel() {
 function createPopover() {
   if (popoverWin) return popoverWin
   popoverWin = new BrowserWindow({
-    width: 400,
-    height: 620,
+    width: 420,
+    height: 600,
     show: false,
     frame: false,
     resizable: false,
@@ -198,6 +198,16 @@ if (!gotLock) {
     if (popoverWin) popoverWin.hide()
   })
   ipcMain.on('alark:hide-popover', () => { if (popoverWin) popoverWin.hide() })
+  ipcMain.on('alark:resize-popover', (event, height) => {
+    if (!popoverWin || event.sender !== popoverWin.webContents) return
+    const h = Number(height)
+    if (!Number.isFinite(h)) return
+    const next = Math.max(360, Math.min(720, Math.ceil(h)))
+    const [w, curH] = popoverWin.getSize()
+    if (curH === next) return
+    popoverWin.setSize(w, next, false)
+    positionPopover()
+  })
 
   app.on('second-instance', () => { showPanel() })
 
