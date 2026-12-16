@@ -276,6 +276,25 @@ function fitWindow() {
   const total = Math.ceil(parseFloat(cs.paddingTop || '0') + secH + gap * Math.max(0, main.children.length - 1) + footer.getBoundingClientRect().height) + 2
   if (window.alark && window.alark.resizePopover) window.alark.resizePopover(total)
 }
+const EASE_CSS = 'cubic-bezier(.22,.68,.32,1)'
+function snapshotAgentHeights() {
+  const map = {}
+  document.querySelectorAll('#agents [data-agent-card]').forEach((el) => { map[el.dataset.agentCard] = el.getBoundingClientRect().height })
+  return map
+}
+function animateAgentHeights(prev) {
+  if (!prev || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  document.querySelectorAll('#agents [data-agent-card]').forEach((el) => {
+    const oldH = prev[el.dataset.agentCard]
+    if (oldH == null) return
+    const newH = el.getBoundingClientRect().height
+    if (Math.abs(newH - oldH) < 0.5) return
+    if (el._hAnim) el._hAnim.cancel()
+    const anim = el.animate([{ height: oldH + 'px', overflow: 'hidden' }, { height: newH + 'px', overflow: 'hidden' }], { duration: 460, easing: EASE_CSS })
+    el._hAnim = anim
+    anim.onfinish = () => { if (el._hAnim === anim) el._hAnim = null }
+  })
+}
 
 function render() {
   renderAgents()
@@ -297,7 +316,8 @@ async function chooseAccount(agentId, profile) {
   if (binding) return
   const a = state.agents.find((x) => x.id === agentId)
   if (!a) return
-  if ((a.bound || '') === (profile || '')) { expandedAgent = null; render(); return }
+  const prev = snapshotAgentHeights()
+  if ((a.bound || '') === (profile || '')) { expandedAgent = null; render(); animateAgentHeights(prev); return }
   binding = true
   render()
   try {
@@ -305,24 +325,25 @@ async function chooseAccount(agentId, profile) {
     expandedAgent = null
     await load()
     toast(profile ? `已绑定：${shortLabel(profile)}` : '已解除绑定')
-  } catch (e) { toast(e.message, 'error') } finally { binding = false; render() }
+  } catch (e) { toast(e.message, 'error') } finally { binding = false; render(); animateAgentHeights(prev) }
 }
 $('#agents').addEventListener('click', (e) => {
   const toggle = e.target.closest('[data-toggle-agent]')
   if (toggle) {
     const id = toggle.dataset.toggleAgent
+    const prev = snapshotAgentHeights()
     expandedAgent = expandedAgent === id ? null : id
-    render()
+    render(); animateAgentHeights(prev)
     return
   }
   const opt = e.target.closest('[data-choose-agent]')
   if (opt) chooseAccount(opt.dataset.chooseAgent, opt.dataset.chooseProfile)
 })
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && expandedAgent) { expandedAgent = null; render() }
+  if (e.key === 'Escape' && expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); animateAgentHeights(prev) }
 })
 window.addEventListener('blur', () => {
-  if (expandedAgent) { expandedAgent = null; render() }
+  if (expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); animateAgentHeights(prev) }
 })
 window.addEventListener('focus', () => { if (state) load() })
 $('#refresh').onclick = async () => {

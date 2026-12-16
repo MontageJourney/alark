@@ -297,6 +297,97 @@ async function checkForUpdate() {
   }
 }
 
+function sendPanelAction(action) {
+  showPanel()
+  const deliver = () => {
+    if (panelWin && !panelWin.isDestroyed()) panelWin.webContents.send('alark:menu-action', action)
+  }
+  if (panelWin && panelWin.webContents.isLoading()) panelWin.webContents.once('did-finish-load', deliver)
+  else setTimeout(deliver, 120)
+}
+
+function setupAppMenu() {
+  if (process.platform !== 'darwin') return
+  const sep = { type: 'separator' }
+  const template = [
+    {
+      label: 'Alark',
+      submenu: [
+        { label: '关于 Alark', click: () => app.showAboutPanel() },
+        sep,
+        { label: '设置…', accelerator: 'Command+,', click: () => openSettingsWindow() },
+        sep,
+        { label: '添加飞书账号…', accelerator: 'Command+Shift+N', click: () => sendPanelAction('add-account') },
+        { label: '添加 Agent…', accelerator: 'Command+Shift+A', click: () => sendPanelAction('add-agent') },
+        sep,
+        { role: 'hide', label: '隐藏 Alark' },
+        { role: 'hideOthers', label: '隐藏其他' },
+        { role: 'unhide', label: '全部显示' },
+        sep,
+        { label: '退出 Alark', accelerator: 'Command+Q', click: () => { quitting = true; app.quit() } },
+      ],
+    },
+    {
+      label: '文件',
+      submenu: [
+        { label: '打开 Panel', click: () => showPanel() },
+        sep,
+        { label: '添加飞书账号…', click: () => sendPanelAction('add-account') },
+        { label: '添加 Agent…', click: () => sendPanelAction('add-agent') },
+        sep,
+        { role: 'close', label: '关闭窗口' },
+      ],
+    },
+    {
+      label: '编辑',
+      submenu: [
+        { role: 'undo', label: '撤销' },
+        { role: 'redo', label: '重做' },
+        sep,
+        { role: 'cut', label: '剪切' },
+        { role: 'copy', label: '复制' },
+        { role: 'paste', label: '粘贴' },
+        { role: 'selectAll', label: '全选' },
+      ],
+    },
+    {
+      label: '显示',
+      submenu: [
+        { role: 'resetZoom', label: '实际大小' },
+        { role: 'zoomIn', label: '放大' },
+        { role: 'zoomOut', label: '缩小' },
+        sep,
+        { role: 'togglefullscreen', label: '进入全屏' },
+      ],
+    },
+    {
+      label: '窗口',
+      submenu: [
+        { role: 'minimize', label: '最小化' },
+        { role: 'zoom', label: '缩放' },
+        sep,
+        { label: '打开 Panel', click: () => showPanel() },
+        { label: '设置…', click: () => openSettingsWindow() },
+      ],
+    },
+    {
+      label: '帮助',
+      submenu: [
+        { label: 'GitHub 仓库', click: () => shell.openExternal('https://github.com/MontageJourney/alark') },
+        { label: '使用说明', click: () => shell.openExternal('https://github.com/MontageJourney/alark#readme') },
+        { label: '问题反馈', click: () => shell.openExternal('https://github.com/MontageJourney/alark/issues') },
+      ],
+    },
+  ]
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
+  app.setAboutPanelOptions({
+    applicationName: 'Alark',
+    applicationVersion: app.getVersion(),
+    copyright: 'MIT License',
+    credits: 'macOS 菜单栏飞书账号管理',
+  })
+}
+
 async function boot() {
   if (!srv) srv = await startServer({ port: Number(process.env.FEISHU_HUB_PORT || 0) })
   if (!panelWin) createPanel()
@@ -351,6 +442,7 @@ if (!gotLock) {
     if (process.platform === 'darwin' && app.dock) {
       try { app.dock.hide() } catch {}
     }
+    setupAppMenu()
     createTray()
     await boot()
   })

@@ -9,4 +9,9 @@ contextBridge.exposeInMainWorld('alark', {
   openDataDir: () => ipcRenderer.invoke('alark:open-data-dir'),
   openSettings: () => ipcRenderer.send('alark:open-settings'),
   closeWindow: () => ipcRenderer.send('alark:close-window'),
+  onMenuAction: (callback) => {
+    const listener = (_event, action) => callback(action)
+    ipcRenderer.on('alark:menu-action', listener)
+    return () => ipcRenderer.removeListener('alark:menu-action', listener)
+  },
 })

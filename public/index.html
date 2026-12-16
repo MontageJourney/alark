@@ -81,7 +81,13 @@
   .connector-space{min-width:0}
   .area-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 12px}
   .area-head h2{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em}
+  .area-scroll{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
   .area-body{flex:1;min-height:0;overflow:auto;padding:2px 2px 8px;display:flex;flex-direction:column;gap:10px}
+  .scroll-edge{position:absolute;left:0;right:0;height:34px;pointer-events:none;z-index:6;opacity:0;transition:opacity .42s var(--ease)}
+  .scroll-edge.top{top:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--panel) 82%,transparent) 0%,color-mix(in srgb,var(--panel) 42%,transparent) 45%,transparent 100%);-webkit-backdrop-filter:blur(11px) saturate(140%);backdrop-filter:blur(11px) saturate(140%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 32%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 32%,transparent 100%)}
+  .scroll-edge.bottom{bottom:0;height:26px;background:linear-gradient(to top,color-mix(in srgb,var(--panel) 76%,transparent) 0%,color-mix(in srgb,var(--panel) 30%,transparent) 50%,transparent 100%);-webkit-backdrop-filter:blur(8px) saturate(130%);backdrop-filter:blur(8px) saturate(130%);-webkit-mask-image:linear-gradient(to top,#000 0%,#000 24%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,#000 24%,transparent 100%)}
+  .area-scroll.can-up .scroll-edge.top{opacity:1}
+  .area-scroll.can-down .scroll-edge.bottom{opacity:1}
   .cards{display:flex;flex-direction:column;gap:10px}
   .area-foot{flex:none;display:flex;align-items:center;padding:8px 6px 0}
   .area-foot[hidden]{display:none}
@@ -220,7 +226,11 @@
     <svg id="board-links" class="board-links" aria-hidden="true"></svg>
     <section class="area lark-area">
       <div class="area-head"><h2>Lark</h2></div>
-      <div class="area-body" id="leftBody"></div>
+      <div class="area-scroll" id="leftScroll">
+        <div class="area-body" id="leftBody"></div>
+        <div class="scroll-edge top" aria-hidden="true"></div>
+        <div class="scroll-edge bottom" aria-hidden="true"></div>
+      </div>
       <div class="area-foot" id="leftFoot">
         <button class="add-btn" id="add-tile" title="添加飞书账号" aria-label="添加飞书账号">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -231,7 +241,11 @@
     <div class="connector-space" aria-hidden="true"></div>
     <section class="area agent-area">
       <div class="area-head"><h2>Agent</h2></div>
-      <div class="area-body" id="rightBody"></div>
+      <div class="area-scroll" id="rightScroll">
+        <div class="area-body" id="rightBody"></div>
+        <div class="scroll-edge top" aria-hidden="true"></div>
+        <div class="scroll-edge bottom" aria-hidden="true"></div>
+      </div>
       <div class="area-foot" id="rightFoot">
         <button class="add-btn" id="add-agent" title="添加 Agent" aria-label="添加 Agent">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -305,7 +319,40 @@ async function api(path, body) {
 function scheduleDraw() {
   if (drawScheduled) return
   drawScheduled = true
-  requestAnimationFrame(() => { drawScheduled = false; drawBoardLinks() })
+  requestAnimationFrame(() => { drawScheduled = false; updateScrollEdges(); drawBoardLinks() })
+}
+function updateScrollEdges() {
+  document.querySelectorAll('.area-scroll').forEach((wrap) => {
+    const body = wrap.querySelector('.area-body')
+    if (!body) return
+    const up = body.scrollTop > 2
+    const down = body.scrollTop + body.clientHeight < body.scrollHeight - 2
+    wrap.classList.toggle('can-up', up)
+    wrap.classList.toggle('can-down', down)
+  })
+}
+const EASE_CSS = 'cubic-bezier(.22,.68,.32,1)'
+function snapshotCardHeights() {
+  const map = {}
+  document.querySelectorAll('[data-account-card],[data-agent-card]').forEach((el) => {
+    const key = el.dataset.accountCard ? 'a:' + el.dataset.accountCard : 'g:' + el.dataset.agentCard
+    map[key] = el.getBoundingClientRect().height
+  })
+  return map
+}
+function animateCardHeights(prev) {
+  if (!prev || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  document.querySelectorAll('[data-account-card],[data-agent-card]').forEach((el) => {
+    const key = el.dataset.accountCard ? 'a:' + el.dataset.accountCard : 'g:' + el.dataset.agentCard
+    const oldH = prev[key]
+    if (oldH == null) return
+    const newH = el.getBoundingClientRect().height
+    if (Math.abs(newH - oldH) < 0.5) return
+    if (el._hAnim) el._hAnim.cancel()
+    const anim = el.animate([{ height: oldH + 'px', overflow: 'hidden' }, { height: newH + 'px', overflow: 'hidden' }], { duration: 460, easing: EASE_CSS })
+    el._hAnim = anim
+    anim.onfinish = () => { if (el._hAnim === anim) el._hAnim = null }
+  })
 }
 function drawBoardLinks() {
   const board = $('#board')
@@ -370,10 +417,12 @@ async function load(showNote = false) {
 
 function renderLeft() {
   const body = $('#leftBody')
+  const keepScroll = body.scrollTop
   $('#leftFoot').hidden = leftView !== 'list'
-  if (leftView === 'addAccount') { renderAddAccountView(body); scheduleDraw(); return }
+  if (leftView === 'addAccount') { body.scrollTop = 0; renderAddAccountView(body); scheduleDraw(); return }
   body.innerHTML = '<div class="cards" id="accounts"></div>'
   renderAccounts()
+  body.scrollTop = keepScroll
   scheduleDraw()
 }
 function accountDetailHtml(a) {
@@ -438,9 +487,10 @@ function renderAccounts() {
     card.addEventListener('click', (e) => {
       if (e.target.closest('.card-detail')) return
       const id = card.dataset.accountCard
+      const prev = snapshotCardHeights()
       if (expandedAccounts.has(id)) expandedAccounts.delete(id)
       else expandedAccounts.add(id)
-      renderAccounts(); scheduleDraw()
+      renderAccounts(); animateCardHeights(prev); scheduleDraw()
     })
     card.addEventListener('mouseenter', () => focusBoardLinks('account', card.dataset.accountCard))
     card.addEventListener('mouseleave', () => focusBoardLinks(null))
@@ -499,8 +549,10 @@ function shortAccountLabel(profile) {
 }
 function renderRight() {
   const body = $('#rightBody')
+  const keepScroll = body.scrollTop
   $('#rightFoot').hidden = rightView !== 'bind'
   if (rightView === 'addAgent') {
+    body.scrollTop = 0
     const rows = state.catalog.map((a) => `
       <div class="add-agent-row">
         <div class="info">
@@ -570,9 +622,10 @@ function renderRight() {
   body.querySelectorAll('[data-account-toggle]').forEach((b) => b.onclick = (e) => {
     e.stopPropagation()
     const id = b.dataset.accountToggle
+    const prev = snapshotCardHeights()
     if (openAccountFor === id) openAccountFor = null
     else { openAccountFor = id; expandedAgents.delete(id) }
-    renderRight(); scheduleDraw()
+    renderRight(); animateCardHeights(prev); scheduleDraw()
   })
   body.querySelectorAll('[data-choose-agent]').forEach((b) => b.onclick = (e) => {
     e.stopPropagation()
@@ -583,10 +636,11 @@ function renderRight() {
       if (e.target.closest('[data-account-box]')) return
       if (e.target.closest('.card-detail')) return
       const id = card.dataset.agentCard
+      const prev = snapshotCardHeights()
       if (expandedAgents.has(id)) expandedAgents.delete(id)
       else expandedAgents.add(id)
       if (openAccountFor) openAccountFor = null
-      renderRight(); scheduleDraw()
+      renderRight(); animateCardHeights(prev); scheduleDraw()
     })
     card.addEventListener('mouseenter', () => focusBoardLinks('agent', card.dataset.agentCard))
     card.addEventListener('mouseleave', () => focusBoardLinks(null))
@@ -629,6 +683,7 @@ function renderRight() {
       catch (err) { toast(err.message, 'error') }
     })
   })
+  body.scrollTop = keepScroll
   scheduleDraw()
 }
 
@@ -636,7 +691,8 @@ async function bindAgent(agentId, profile) {
   if (binding) return
   const a = state.agents.find((x) => x.id === agentId)
   if (!a) return
-  if ((a.bound || '') === (profile || '')) { openAccountFor = null; renderRight(); scheduleDraw(); return }
+  const prev = snapshotCardHeights()
+  if ((a.bound || '') === (profile || '')) { openAccountFor = null; renderRight(); animateCardHeights(prev); scheduleDraw(); return }
   binding = true
   renderRight(); scheduleDraw()
   try {
@@ -644,7 +700,7 @@ async function bindAgent(agentId, profile) {
     openAccountFor = null
     await load()
     toast(profile ? `已绑定：${shortAccountLabel(profile)}` : '已解除绑定')
-  } catch (err) { toast(err.message, 'error') } finally { binding = false; renderRight(); scheduleDraw() }
+  } catch (err) { toast(err.message, 'error') } finally { binding = false; renderRight(); animateCardHeights(prev); scheduleDraw() }
 }
 
 async function addAccount() {
@@ -713,7 +769,7 @@ $('#settings-btn').onclick = () => {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return
   if ($('#login').classList.contains('on')) $('#login').classList.remove('on')
-  else if (openAccountFor) { openAccountFor = null; renderRight(); scheduleDraw() }
+  else if (openAccountFor) { const prev = snapshotCardHeights(); openAccountFor = null; renderRight(); animateCardHeights(prev); scheduleDraw() }
 })
 window.addEventListener('focus', () => {
   if (!state) return
@@ -727,6 +783,17 @@ for (const id of ['leftBody', 'rightBody']) {
 if (window.ResizeObserver) new ResizeObserver(scheduleDraw).observe($('#board'))
 window.addEventListener('resize', scheduleDraw)
 
+if (alarkBridge.onMenuAction) {
+  alarkBridge.onMenuAction((action) => {
+    if (action === 'add-account') {
+      leftView = 'addAccount'; addingAppId = ''; openAccountFor = null
+      renderLeft(); renderRight(); scheduleDraw()
+    } else if (action === 'add-agent') {
+      rightView = 'addAgent'; openAccountFor = null
+      renderLeft(); renderRight(); scheduleDraw()
+    }
+  })
+}
 load().catch((e) => toast(e.message, 'error'))
 </script>
 </body>
