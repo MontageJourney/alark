@@ -148,10 +148,17 @@ function applyWindowGlass(win, kind, cornerRadius) {
   } catch {}
 }
 
-function openSettingsWindow() {
+function openSettingsWindow(showSupport = false) {
   if (!srv) return
   if (settingsWin && !settingsWin.isDestroyed()) {
     settingsWin.show(); settingsWin.focus()
+    if (showSupport) {
+      const sendSupport = () => {
+        if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('alark:open-support')
+      }
+      if (settingsWin.webContents.isLoading()) settingsWin.webContents.once('did-finish-load', sendSupport)
+      else sendSupport()
+    }
     return
   }
   settingsWin = new BrowserWindow({
@@ -173,7 +180,7 @@ function openSettingsWindow() {
   settingsWin.once('ready-to-show', () => {
     if (!quitting) { settingsWin.show(); settingsWin.focus(); try { app.focus({ steal: true }) } catch {} }
   })
-  settingsWin.loadURL(`${srv.url}/settings`)
+  settingsWin.loadURL(`${srv.url}/settings${showSupport ? '?support=1' : ''}`)
   settingsWin.webContents.once('did-finish-load', () => applyWindowGlass(settingsWin, 'settings', 14))
   attachExternalLinks(settingsWin)
   bindWindowShortcuts(settingsWin)
@@ -457,6 +464,7 @@ function setupAppMenu() {
       submenu: [
         { label: 'GitHub 仓库', click: () => shell.openExternal('https://github.com/MontageJourney/alark') },
         { label: '使用说明', click: () => shell.openExternal('https://github.com/MontageJourney/alark#readme') },
+        { label: '支持 Alark…', click: () => openSettingsWindow(true) },
         { label: '问题反馈', click: () => shell.openExternal('https://github.com/MontageJourney/alark/issues') },
       ],
     },

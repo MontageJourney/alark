@@ -458,7 +458,7 @@ function readBody(req) {
 }
 
 function send(res, code, body, type = 'application/json; charset=utf-8') {
-  const payload = typeof body === 'string' ? body : JSON.stringify(body)
+  const payload = Buffer.isBuffer(body) ? body : (typeof body === 'string' ? body : JSON.stringify(body))
   res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' })
   res.end(payload)
 }
@@ -530,6 +530,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (p === '/settings' || p === '/settings.html')) {
       const html = await fsp.readFile(path.join(HERE, 'public', 'settings.html'), 'utf8')
       return send(res, 200, html, 'text/html; charset=utf-8')
+    }
+    if (req.method === 'GET' && p.startsWith('/support/')) {
+      const name = path.basename(p)
+      if (!['wechat-pay.png', 'alipay.png'].includes(name)) return send(res, 404, { error: 'not found' })
+      const image = await fsp.readFile(path.join(HERE, 'docs', 'support', name))
+      return send(res, 200, image, 'image/png')
     }
     if (req.method === 'GET' && p === '/api/state') return send(res, 200, await statePayload())
 

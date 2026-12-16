@@ -19,4 +19,9 @@ contextBridge.exposeInMainWorld('alark', {
     ipcRenderer.on('alark:popover-shown', listener)
     return () => ipcRenderer.removeListener('alark:popover-shown', listener)
   },
+  onOpenSupport: (callback) => {
+    const listener = () => callback()
+    ipcRenderer.on('alark:open-support', listener)
+    return () => ipcRenderer.removeListener('alark:open-support', listener)
+  },
 })
