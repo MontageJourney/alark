@@ -525,6 +525,10 @@ const server = http.createServer(async (req, res) => {
       const html = await fsp.readFile(path.join(HERE, 'public', 'popover.html'), 'utf8')
       return send(res, 200, html, 'text/html; charset=utf-8')
     }
+    if (req.method === 'GET' && (p === '/settings' || p === '/settings.html')) {
+      const html = await fsp.readFile(path.join(HERE, 'public', 'settings.html'), 'utf8')
+      return send(res, 200, html, 'text/html; charset=utf-8')
+    }
     if (req.method === 'GET' && p === '/api/state') return send(res, 200, await statePayload())
 
     if (req.method === 'POST' && p === '/api/account') {

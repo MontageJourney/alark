@@ -15,8 +15,9 @@ let panelWin = null
 let popoverWin = null
 let quitting = false
 let lastPopoverBlur = 0
-let popoverGlassApplied = false
-let panelGlassApplied = false
+const glassApplied = { popover: false, panel: false, settings: false }
+let settingsWin = null
+let popoverResizeTimer = null
 let dockVisible = false
 let lastDockChange = 0
 let dockTimer = null
@@ -37,13 +38,16 @@ function attachExternalLinks(win) {
 function panelIsOpen() {
   return !!(panelWin && (panelWin.isVisible() || panelWin.isMinimized()))
 }
+function appWindowOpen() {
+  return panelIsOpen() || !!(settingsWin && settingsWin.isVisible())
+}
 
 // Panel behaves like a regular app window: while it is open the app shows a
 // Dock icon; once it is closed (hidden) Alark returns to menu-bar-only mode.
 function syncDock() {
   if (process.platform !== 'darwin' || !app.dock) return
   clearTimeout(dockTimer)
-  if (panelIsOpen()) {
+  if (appWindowOpen()) {
     if (!dockVisible) {
       dockVisible = true
       lastDockChange = Date.now()
@@ -53,7 +57,7 @@ function syncDock() {
     // Electron: dock.hide() within one second of another dock call is ignored.
     const wait = Math.max(0, 1100 - (Date.now() - lastDockChange))
     dockTimer = setTimeout(() => {
-      if (panelIsOpen()) return
+      if (appWindowOpen()) return
       dockVisible = false
       lastDockChange = Date.now()
       try { app.dock.hide() } catch {}
@@ -111,15 +115,12 @@ function createPanel() {
 // Real macOS 26+ Liquid Glass (NSGlassEffectView) through electron-liquid-glass;
 // falls back to the native NSVisualEffectView material on older systems.
 function applyWindowGlass(win, kind, cornerRadius) {
-  if (!win || process.platform !== 'darwin') return
-  if (kind === 'popover' && popoverGlassApplied) return
-  if (kind === 'panel' && panelGlassApplied) return
+  if (!win || process.platform !== 'darwin' || glassApplied[kind]) return
   try {
     if (liquidGlass && liquidGlass.isGlassSupported && liquidGlass.isGlassSupported()) {
       const id = liquidGlass.addView(win.getNativeWindowHandle(), { cornerRadius })
       if (id >= 0) {
-        if (kind === 'popover') popoverGlassApplied = true
-        else panelGlassApplied = true
+        glassApplied[kind] = true
         console.log(`[alark] native Liquid Glass applied (${kind}), id=`, id)
         return
       }
@@ -128,10 +129,43 @@ function applyWindowGlass(win, kind, cornerRadius) {
     console.error(`[alark] native Liquid Glass failed (${kind}):`, err?.message || err)
   }
   try {
-    win.setVibrancy(kind === 'panel' ? 'under-window' : 'popover')
-    if (kind === 'popover') popoverGlassApplied = true
-    else panelGlassApplied = true
+    win.setVibrancy(kind === 'popover' ? 'popover' : 'under-window')
+    glassApplied[kind] = true
   } catch {}
+}
+
+function openSettingsWindow() {
+  if (!srv) return
+  if (settingsWin && !settingsWin.isDestroyed()) {
+    settingsWin.show(); settingsWin.focus()
+    return
+  }
+  settingsWin = new BrowserWindow({
+    width: 680,
+    height: 680,
+    minWidth: 560,
+    minHeight: 520,
+    title: '设置',
+    show: false,
+    titleBarStyle: 'hiddenInset',
+    trafficLightPosition: { x: 18, y: 20 },
+    transparent: true,
+    backgroundColor: '#00000000',
+    roundedCorners: true,
+    hasShadow: true,
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
+  })
+  if (typeof settingsWin.setWindowButtonVisibility === 'function') settingsWin.setWindowButtonVisibility(true)
+  settingsWin.once('ready-to-show', () => {
+    if (!quitting) { settingsWin.show(); settingsWin.focus(); try { app.focus({ steal: true }) } catch {} }
+  })
+  settingsWin.loadURL(`${srv.url}/settings`)
+  settingsWin.webContents.once('did-finish-load', () => applyWindowGlass(settingsWin, 'settings', 14))
+  attachExternalLinks(settingsWin)
+  settingsWin.on('closed', () => { settingsWin = null; glassApplied.settings = false; syncDock() })
+  settingsWin.on('show', syncDock)
+  settingsWin.on('hide', syncDock)
+  syncDock()
 }
 
 function createPopover() {
@@ -290,8 +324,24 @@ if (!gotLock) {
     const next = Math.max(360, Math.min(860, Math.ceil(h)))
     const [w, curH] = popoverWin.getSize()
     if (curH === next) return
-    popoverWin.setSize(w, next, false)
-    positionPopover()
+    if (popoverResizeTimer) { clearInterval(popoverResizeTimer); popoverResizeTimer = null }
+    const fromH = curH
+    const start = Date.now()
+    const dur = Math.min(280, Math.max(140, Math.abs(next - fromH) * 0.7))
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
+    popoverResizeTimer = setInterval(() => {
+      if (!popoverWin || popoverWin.isDestroyed() || quitting) { clearInterval(popoverResizeTimer); popoverResizeTimer = null; return }
+      const t = Math.min(1, (Date.now() - start) / dur)
+      const hNow = Math.round(fromH + (next - fromH) * easeOutCubic(t))
+      popoverWin.setSize(w, hNow, false)
+      positionPopover()
+      if (t >= 1) { clearInterval(popoverResizeTimer); popoverResizeTimer = null }
+    }, 16)
+  })
+  ipcMain.on('alark:open-settings', () => { openSettingsWindow() })
+  ipcMain.on('alark:close-window', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (win && !win.isDestroyed()) win.close()
   })
 
   app.on('second-instance', () => { showPanel() })
@@ -308,5 +358,5 @@ if (!gotLock) {
   // On macOS keep running in the menu bar even when windows are closed.
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
   app.on('activate', () => { showPanel() })
-  app.on('before-quit', () => { quitting = true; srv?.close?.() })
+  app.on('before-quit', () => { quitting = true; if (popoverResizeTimer) clearInterval(popoverResizeTimer); srv?.close?.() })
 }

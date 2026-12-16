@@ -6,31 +6,34 @@
 <title>Alark</title>
 <style>
   :root{
-    --text:#14161b; --dim:#5f6775;
+    --text:#14161b; --dim:#5a6270;
     --accent:#2563eb; --ok:#0f9d58; --warn:#b45309; --bad:#c0392b;
-    --line:rgba(15,23,42,.12);
-    --glass:rgba(247,249,252,.12);
-    --panel:rgba(255,255,255,.38);
-    --field-bg:rgba(255,255,255,.36);
-    --option-bg:rgba(255,255,255,.58);
-    --border-strong:rgba(255,255,255,.70);
+    --line:rgba(15,23,42,.13);
+    --glass:rgba(247,249,252,.26);
+    --panel:rgba(255,255,255,.57);
+    --field-bg:rgba(255,255,255,.48);
+    --option-bg:rgba(255,255,255,.74);
+    --border-strong:rgba(255,255,255,.78);
+    --link-a:#3b82f6; --link-b:#8b5cf6;
+    --ease:cubic-bezier(.25,.8,.25,1);
   }
   @media (prefers-color-scheme: dark){
     :root{
       --text:#f2f4f8; --dim:#a7b0bf;
       --accent:#7db4ff; --ok:#38d39f; --warn:#f5b95e; --bad:#ff8078;
       --line:rgba(255,255,255,.13);
-      --glass:rgba(23,26,33,.22);
-      --panel:rgba(36,40,49,.46);
-      --field-bg:rgba(255,255,255,.06);
-      --option-bg:rgba(255,255,255,.09);
-      --border-strong:rgba(255,255,255,.13);
+      --glass:rgba(23,26,33,.34);
+      --panel:rgba(36,40,49,.66);
+      --field-bg:rgba(255,255,255,.08);
+      --option-bg:rgba(255,255,255,.13);
+      --border-strong:rgba(255,255,255,.14);
+      --link-a:#6ea8fe; --link-b:#b7a2ff;
     }
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;background:transparent;color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
-  button{font:inherit;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);padding:6px 12px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+  button{font:inherit;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);padding:6px 12px;cursor:pointer;transition:border-color .22s var(--ease),color .22s var(--ease),background .22s var(--ease)}
   button:hover{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   button.primary:hover{color:#fff;filter:brightness(1.06);background:var(--accent)}
@@ -50,25 +53,29 @@
   @media (prefers-color-scheme: dark){#shell{background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),var(--glass);box-shadow:0 0 0 .5px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}}
 
   /* top bar (also the drag area for the hidden-inset title bar) */
-  .topbar{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 22px 10px 82px;min-height:58px;-webkit-app-region:drag}
-  .brand{font-size:14px;font-weight:650;letter-spacing:.01em;color:var(--text);opacity:.92;white-space:nowrap}
+  .topbar{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 30px 10px 82px;min-height:58px;-webkit-app-region:drag}
   .top-actions{display:flex;align-items:center;gap:8px;-webkit-app-region:no-drag}
   .top-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:var(--field-bg);color:var(--text);font-size:12.5px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
   .top-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--option-bg)}
   .top-btn svg{width:15px;height:15px;display:block}
   .top-btn.spinning svg{animation:spin .8s linear infinite}
   .refresh-wrap{position:relative;display:inline-flex}
-  .refresh-wrap .tooltip{position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap;background:rgba(17,24,39,.9);color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:20}
+  .refresh-wrap .tooltip{position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap;background:rgba(17,24,39,.9);color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .22s var(--ease);z-index:20}
   .refresh-wrap:hover .tooltip{opacity:1}
-  #panel-status{justify-self:center;max-width:100%;font-size:12px;font-weight:500;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 11px;border:1px solid transparent;border-radius:999px;background:transparent;opacity:0;transition:opacity .18s;-webkit-app-region:no-drag}
-  #panel-status.on{opacity:1;background:color-mix(in srgb,var(--panel) 72%,transparent);border-color:var(--border-strong);box-shadow:0 4px 14px rgba(15,23,42,.12);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+  #panel-status{justify-self:center;max-width:100%;font-size:12px;font-weight:500;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 11px;border:1px solid transparent;border-radius:999px;background:transparent;opacity:0;transform:translateY(4px) scale(.96);transition:opacity .22s var(--ease),transform .22s var(--ease),background .22s var(--ease),border-color .22s var(--ease);-webkit-app-region:no-drag}
+  #panel-status.on{opacity:1;transform:none;background:color-mix(in srgb,var(--panel) 72%,transparent);border-color:var(--border-strong);box-shadow:0 4px 14px rgba(15,23,42,.12);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
   #panel-status.err{color:var(--bad)}
 
   /* board: Lark on the left, Agent on the right, connected by lines */
-  main.layout{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);padding:2px 22px 18px;max-width:1360px;width:100%;margin:0 auto}
+  main.layout{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.94fr) clamp(92px,10.5vw,136px) minmax(0,1.06fr);padding:4px 30px 20px;max-width:1360px;width:100%;margin:0 auto}
   .board-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
-  .board-links path{fill:none;stroke:color-mix(in srgb,var(--accent) 42%,var(--line));stroke-width:1.6;stroke-linecap:round}
-  .board-links circle{fill:color-mix(in srgb,var(--accent) 55%,var(--line))}
+  .board-links .link-group{transition:opacity .25s var(--ease)}
+  .board-links .link-glow{fill:none;stroke:url(#linkGrad);stroke-width:7;opacity:.14;stroke-linecap:round;filter:blur(2px)}
+  .board-links .link-core{fill:none;stroke:url(#linkGrad);stroke-width:1.7;opacity:.9;stroke-linecap:round}
+  .board-links .link-ring{fill:var(--panel);stroke:url(#linkGrad);stroke-width:1.5}
+  .board-links .lg-a{stop-color:var(--link-a)} .board-links .lg-b{stop-color:var(--link-b)}
+  .board-links.has-focus .link-group{opacity:.14}
+  .board-links.has-focus .link-group.hot{opacity:1}
   .area{position:relative;z-index:2;min-height:0;display:flex;flex-direction:column}
   .connector-space{min-width:0}
   .area-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 10px}
@@ -77,12 +84,16 @@
   .cards{display:flex;flex-direction:column;gap:10px}
   .area-foot{flex:none;display:flex;align-items:center;padding:4px 2px 0}
   .area-foot[hidden]{display:none}
-  .add-btn{width:34px;height:34px;border:1.5px dashed var(--line);border-radius:9px;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--dim);font-size:19px;line-height:1;font-weight:300;padding:0;transition:border-color .15s,color .15s,background .15s}
+  .add-btn{width:34px;height:34px;border:1.5px dashed var(--line);border-radius:9px;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--dim);font-size:19px;line-height:1;font-weight:300;padding:0;transition:border-color .22s var(--ease),color .22s var(--ease),background .22s var(--ease)}
   .add-btn:hover{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes reveal{from{opacity:0;transform:translateY(-6px) scale(.992)}to{opacity:1;transform:none}}
+  @keyframes optIn{from{opacity:0;transform:translateY(-4px) scale(.986)}to{opacity:1;transform:none}}
+  .card-detail,.bind-panel{animation:reveal .28s var(--ease) both;transform-origin:top center}
+  .bind-option{animation:optIn .26s var(--ease) both;animation-delay:calc(var(--i,0)*24ms)}
 
   /* cards (shared) */
-  .rel-card{position:relative;border:1px solid var(--line);border-radius:13px;padding:11px 13px;background:var(--panel);display:flex;flex-direction:column;gap:8px;cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.3);transition:border-color .15s,box-shadow .15s,background .15s}
+  .rel-card{position:relative;border:1px solid var(--line);border-radius:13px;padding:11px 13px;background:var(--panel);display:flex;flex-direction:column;gap:8px;cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.3);transition:border-color .22s var(--ease),box-shadow .22s var(--ease),background .22s var(--ease)}
   .rel-card:active{cursor:grabbing}
   .rel-card:hover{border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}
   .rel-card.expanded,.rel-card.detail-open{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 3px 12px rgba(16,24,40,.08)}
@@ -90,17 +101,16 @@
   .rel-card.drop-target{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
   .card-head{display:flex;align-items:center;gap:7px;min-width:0}
   .card-title{font-size:14px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-  .card-chevron{flex:none;color:var(--dim);transition:transform .18s,color .18s}
-  .detail-open .card-chevron{transform:rotate(180deg);color:var(--accent)}
+  .card-chevron{flex:none;color:var(--dim);transition:transform .24s var(--ease),color .24s var(--ease)}
+  .detail-open .card-chevron,.rel-card.expanded .card-chevron{transform:rotate(180deg);color:var(--accent)}
   .status-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--line)}
   .status-dot.ok{background:var(--ok)} .status-dot.warn{background:var(--warn)} .status-dot.bad{background:var(--bad)} .status-dot.dim{background:var(--dim)}
   .status-label{font-size:11px;white-space:nowrap;flex:none}
   .status-label.ok{color:var(--ok)} .status-label.warn{color:var(--warn)} .status-label.bad{color:var(--bad)} .status-label.dim{color:var(--dim)}
   .badge{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--dim);flex:none;white-space:nowrap}
-  .lark-card{padding:13px 15px;gap:5px}
-  .lark-card .card-title{font-size:15px}
-  .lark-card .pill{font-size:12px;padding:3px 11px;font-weight:500}
-  .card-sub{font-size:11.5px;color:var(--dim);padding-left:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lark-card{padding:16px 16px;gap:5px;min-height:68px;justify-content:center}
+  .lark-card .card-title{font-size:15.5px}
+  .lark-card .pill{font-size:12.5px;padding:4px 12px;font-weight:500}
   .card-detail{border-top:1px dashed var(--line);margin-top:1px;padding-top:9px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;cursor:default}
   .card-detail[hidden]{display:none}
   .kv{display:flex;gap:10px;align-items:flex-start}
@@ -111,7 +121,7 @@
 
   /* agent card */
   .agent-head{display:flex;align-items:center;gap:8px}
-  .account-trigger{width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+  .account-trigger{width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);color:var(--text);text-align:left;cursor:pointer;transition:border-color .22s var(--ease),background .22s var(--ease),box-shadow .22s var(--ease)}
   .account-trigger:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--option-bg)}
   .account-trigger.open{border-color:var(--accent);background:var(--option-bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
   .account-trigger .bound-main{display:flex;align-items:flex-start;gap:7px;min-width:0;flex:1}
@@ -121,7 +131,7 @@
   .bound-main .bound-name{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
   .bound-main .bound-name.unbound{color:var(--dim);font-weight:450}
   .bound-main .bound-id{font-size:10px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
-  .account-trigger .chev{flex:none;color:var(--dim);transition:transform .18s,color .18s}
+  .account-trigger .chev{flex:none;color:var(--dim);transition:transform .24s var(--ease),color .24s var(--ease)}
   .account-trigger.open .chev{transform:rotate(180deg);color:var(--accent)}
   .bind-panel{margin-top:2px;padding-top:9px;border-top:1px dashed var(--line);cursor:default}
   .bind-options{display:flex;flex-direction:column;gap:5px;max-height:246px;overflow:auto}
@@ -175,38 +185,18 @@
   #login .kv .k{color:var(--dim);width:72px;flex:none}
   #login .kv .v{word-break:break-all}
 
-  /* settings */
-  .settings-box{max-width:600px;padding:0;overflow:hidden}
-  .settings-head{padding:18px 20px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  .settings-head h3{margin:0;font-size:17px}
-  .settings-body{padding:0 20px 16px;max-height:calc(84vh - 70px);overflow:auto}
-  .set-section{padding:11px 0;border-top:1px solid var(--line)}
-  .set-section:first-child{border-top:none;padding-top:2px}
-  .set-section-title{font-size:10.5px;letter-spacing:.06em;color:var(--dim);font-weight:600;margin-bottom:5px}
-  .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0}
-  .row-title{font-size:12.5px;font-weight:600}
-  .row-sub{font-size:11px;color:var(--dim);margin-top:1px;word-break:break-all;line-height:1.4}
-  .set-row .val{font-size:12px;white-space:nowrap;flex:none}
-  .set-actions{display:flex;align-items:center;gap:9px;margin-top:4px;flex-wrap:wrap}
-  .update-result{font-size:11.5px;color:var(--dim);margin-top:5px}
-  .update-result:empty{display:none}
-  .update-result button{margin-top:7px;padding:5px 11px;font-size:12px}
-  .link-row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:7px 2px;border:none;background:transparent;border-radius:0;color:var(--text);font-size:12.5px}
-  .link-row:hover{color:var(--accent);background:transparent;border-color:transparent}
-  .link-row .arrow{color:var(--dim);font-size:12px}
-  .set-footnote{font-size:10.5px;color:var(--dim);line-height:1.55;margin-top:7px}
-  .set-note{font-size:11px;color:var(--ok);min-height:14px;margin-top:2px}
-
   @media (max-width:960px){
-    main.layout{grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr)}
-    .topbar{padding-right:16px;padding-left:76px}
+    main.layout{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);padding-left:22px;padding-right:22px}
+    .topbar{padding-right:22px;padding-left:78px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important}
   }
 </style>
 </head>
 <body>
 <div id="shell">
   <header class="topbar">
-    <div class="brand">Alark</div>
     <div id="panel-status" role="status" aria-live="polite"></div>
     <div class="top-actions">
       <button class="top-btn" id="settings-btn" title="设置">
@@ -226,7 +216,7 @@
   <main class="layout" id="board">
     <svg id="board-links" class="board-links" aria-hidden="true"></svg>
     <section class="area lark-area">
-      <div class="area-head"><h2>Lark</h2><span class="muted" id="accounts-stat"></span></div>
+      <div class="area-head"><h2>Lark</h2></div>
       <div class="area-body" id="leftBody"></div>
       <div class="area-foot" id="leftFoot">
         <button class="add-btn" id="add-tile" title="添加飞书账号" aria-label="添加飞书账号">＋</button>
@@ -251,49 +241,6 @@
   <div class="modal-actions">
     <button class="primary" id="open-url">打开授权页</button>
     <button id="close-login-2">关闭</button>
-  </div>
-</div></div>
-
-<div id="settings" class="overlay"><div class="modal-box settings-box">
-  <div class="settings-head">
-    <div><h3>设置</h3><div class="modal-sub">Alark · macOS 菜单栏飞书账号管理</div></div>
-    <button class="icon-btn" id="settings-close" aria-label="关闭">✕</button>
-  </div>
-  <div class="settings-body">
-    <div class="set-section">
-      <div class="set-section-title">关于与更新</div>
-      <div class="set-row">
-        <div><div class="row-title">当前版本</div><div class="row-sub">菜单栏 Popover + 完整 Panel 面板</div></div>
-        <span class="val" id="version-text">—</span>
-      </div>
-      <div class="set-actions">
-        <button class="primary" id="check-update">检查更新</button>
-        <span class="muted" id="update-status"></span>
-      </div>
-      <div id="update-result" class="update-result"></div>
-    </div>
-    <div class="set-section">
-      <div class="set-section-title">数据与运行环境</div>
-      <div class="set-row">
-        <div><div class="row-title">数据目录</div><div class="row-sub mono" id="data-dir">~/.alark</div></div>
-        <button id="open-data-dir">在访达中显示</button>
-      </div>
-      <div class="set-row">
-        <div><div class="row-title">lark-cli</div><div class="row-sub mono" id="lark-cli-path">—</div></div>
-        <span class="val muted" id="lark-cli-version">—</span>
-      </div>
-      <div class="set-row">
-        <div><div class="row-title">重新应用配置</div><div class="row-sub">重新生成各 Agent 的入口脚本与规则文件</div></div>
-        <button id="reapply">重新应用</button>
-      </div>
-      <div class="set-note" id="settings-note"></div>
-    </div>
-    <div class="set-section">
-      <div class="set-section-title">项目</div>
-      <button class="link-row" id="open-github"><span>GitHub 仓库</span><span class="arrow">↗</span></button>
-      <button class="link-row" id="open-issues"><span>问题反馈</span><span class="arrow">↗</span></button>
-      <div class="set-footnote">Alark 是本地工具；App Secret 与授权凭据由 lark-cli 交给 macOS 钥匙串保存，本工具不保存 App Secret。</div>
-    </div>
   </div>
 </div></div>
 
@@ -360,11 +307,11 @@ function drawBoardLinks() {
   svg.setAttribute('width', rect.width)
   svg.setAttribute('height', rect.height)
   svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`)
-  svg.innerHTML = ''
-  if (leftView !== 'list' || rightView !== 'bind') return
+  svg.classList.remove('has-focus')
+  if (leftView !== 'list' || rightView !== 'bind') { svg.innerHTML = ''; return }
   const accEls = [...board.querySelectorAll('[data-account-card]')]
   const agEls = [...board.querySelectorAll('[data-agent-card]')]
-  const ns = 'http://www.w3.org/2000/svg'
+  let groups = ''
   for (const ag of state.agents) {
     if (!ag.bound) continue
     const accEl = accEls.find((el) => el.dataset.accountCard === ag.bound)
@@ -376,15 +323,26 @@ function drawBoardLinks() {
     const y1 = ar.top - rect.top + ar.height / 2
     const x2 = br.left - rect.left
     const y2 = br.top - rect.top + br.height / 2
-    const mx = Math.max(26, (x2 - x1) * 0.45)
-    const p = document.createElementNS(ns, 'path')
-    p.setAttribute('d', `M ${x1} ${y1} C ${x1 + mx} ${y1}, ${x2 - mx} ${y2}, ${x2} ${y2}`)
-    svg.appendChild(p)
-    for (const [cx, cy] of [[x1, y1], [x2, y2]]) {
-      const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', 2.4); svg.appendChild(c)
-    }
+    const mx = Math.max(26, (x2 - x1) * 0.48)
+    const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + mx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - mx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`
+    groups += `<g class="link-group" data-link-from="${esc(ag.bound)}" data-link-to="${esc(ag.id)}">
+      <path class="link-glow" d="${d}"/>
+      <path class="link-core" d="${d}"/>
+      <circle class="link-ring" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.3"/>
+      <circle class="link-ring" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.3"/>
+    </g>`
   }
+  svg.innerHTML = `<defs><linearGradient id="linkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="lg-a"/><stop offset="1" class="lg-b"/></linearGradient></defs>${groups}`
 }
+function focusBoardLinks(kind, id) {
+  const svg = $('#board-links')
+  if (!svg) return
+  const groups = [...svg.querySelectorAll('.link-group')]
+  const hot = id == null ? [] : groups.filter((g) => kind === 'account' ? g.dataset.linkFrom === id : g.dataset.linkTo === id)
+  svg.classList.toggle('has-focus', hot.length > 0)
+  groups.forEach((g) => g.classList.toggle('hot', hot.includes(g)))
+}
+
 async function load(showNote = false) {
   state = await api('/api/state')
   for (const id of [...expandedAccounts]) if (!state.accounts.some((a) => a.profile === id)) expandedAccounts.delete(id)
@@ -403,7 +361,6 @@ async function load(showNote = false) {
 
 function renderLeft() {
   const body = $('#leftBody')
-  $('#accounts-stat').textContent = state.accounts.length ? `共 ${state.accounts.length} 个账号` : ''
   $('#leftFoot').hidden = leftView !== 'list'
   if (leftView === 'addAccount') { renderAddAccountView(body); scheduleDraw(); return }
   body.innerHTML = '<div class="cards" id="accounts"></div>'
@@ -452,16 +409,14 @@ function renderAccounts() {
     return `
       <div class="rel-card lark-card ${expanded ? 'expanded' : ''}" draggable="true" data-account-card="${esc(a.profile)}" data-profile="${esc(a.profile)}" title="点击查看账号详情与登录">
         <div class="card-head">
+          ${pill(a.tokenStatus)}
           <span class="card-title">${esc(a.label)} <span class="id-tail">· ${esc(tail(a.profile))}</span></span>
           ${a.active ? '<span class="badge">默认</span>' : ''}
-          ${pill(a.tokenStatus)}
           <svg class="card-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
-        <div class="card-sub">用户名：${esc(a.user || (a.tokenStatus === 'not-configured' ? '未登录' : '—'))}</div>
         <div class="card-detail" ${expanded ? '' : 'hidden'}>
           <div class="kv"><span class="k">用户名</span><span class="v">${esc(a.user || (a.tokenStatus === 'not-configured' ? '未登录' : '—'))}</span></div>
           <div class="kv"><span class="k">App ID</span><span class="v mono">${esc(a.profile)}</span></div>
-          <div class="kv"><span class="k">授权状态</span><span class="v">${pill(a.tokenStatus)}</span></div>
           <div class="detail-actions">
             <button class="primary" data-login="${esc(a.profile)}">${loginLabel}</button>
             <button class="danger" data-remove="${esc(a.profile)}">移除账号</button>
@@ -478,6 +433,8 @@ function renderAccounts() {
       else expandedAccounts.add(id)
       renderAccounts(); scheduleDraw()
     })
+    card.addEventListener('mouseenter', () => focusBoardLinks('account', card.dataset.accountCard))
+    card.addEventListener('mouseleave', () => focusBoardLinks(null))
   })
   host.querySelectorAll('[data-login]').forEach((b) => b.onclick = (e) => {
     e.stopPropagation()
@@ -560,8 +517,8 @@ function renderRight() {
     const boundLabel = bound ? shortAccountLabel(a.bound) : ''
     let picker = ''
     if (accOpen) {
-      const options = state.accounts.filter((acc) => acc.profile !== a.bound).map((acc) => `
-        <button class="bind-option" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
+      const options = state.accounts.filter((acc) => acc.profile !== a.bound).map((acc, idx) => `
+        <button class="bind-option" style="--i:${idx}" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
           <span class="opt-dot">${statusDot(acc.tokenStatus)}</span>
           <span class="opt-text">
             <span class="opt-name">${esc(acc.label)} <span class="id-tail">· ${esc(tail(acc.profile))}</span></span>
@@ -569,7 +526,7 @@ function renderRight() {
           </span>
         </button>`).join('')
       const unbind = a.bound
-        ? `<button class="bind-option unbind" data-choose-agent="${esc(a.id)}" data-choose-profile="" ${binding ? 'disabled' : ''}>
+        ? `<button class="bind-option unbind" style="--i:${state.accounts.length}" data-choose-agent="${esc(a.id)}" data-choose-profile="" ${binding ? 'disabled' : ''}>
              <span class="opt-dot"></span>
              <span class="opt-text"><span class="opt-name">不绑定</span><span class="opt-id">解除当前 Lark 账号绑定</span></span>
            </button>` : ''
@@ -626,6 +583,8 @@ function renderRight() {
       if (openAccountFor) openAccountFor = null
       renderRight(); scheduleDraw()
     })
+    card.addEventListener('mouseenter', () => focusBoardLinks('agent', card.dataset.agentCard))
+    card.addEventListener('mouseleave', () => focusBoardLinks(null))
   })
   body.querySelectorAll('[data-remove-agent]').forEach((b) => b.onclick = async (e) => {
     e.stopPropagation()
@@ -741,71 +700,19 @@ $('#close-login').onclick = () => $('#login').classList.remove('on')
 $('#close-login-2').onclick = () => $('#login').classList.remove('on')
 $('#login').addEventListener('click', (e) => { if (e.target === $('#login')) $('#login').classList.remove('on') })
 
-async function openSettings() {
-  $('#settings').classList.add('on')
-  $('#update-status').textContent = ''
-  $('#update-result').textContent = ''
-  $('#settings-note').textContent = ''
-  $('#data-dir').textContent = state?.dataDir || '~/.alark'
-  $('#lark-cli-path').textContent = state?.larkCli || '—'
-  $('#lark-cli-version').textContent = state?.larkVersion ? `v${state.larkVersion}` : '—'
-  $('#open-data-dir').disabled = !alarkBridge.openDataDir
-  try {
-    const v = alarkBridge.getVersion ? await alarkBridge.getVersion() : (state?.version || '')
-    $('#version-text').textContent = v ? `v${v}` : '—'
-  } catch { $('#version-text').textContent = state?.version ? `v${state.version}` : '—' }
-}
-$('#settings-btn').onclick = openSettings
-$('#settings-close').onclick = () => $('#settings').classList.remove('on')
-$('#settings').addEventListener('click', (e) => { if (e.target === $('#settings')) $('#settings').classList.remove('on') })
-$('#open-data-dir').onclick = async () => {
-  if (!alarkBridge.openDataDir) return
-  const err = await alarkBridge.openDataDir()
-  if (err) $('#settings-note').textContent = '打开失败：' + err
-}
-$('#reapply').onclick = async () => {
-  const btn = $('#reapply')
-  btn.disabled = true
-  $('#settings-note').textContent = '正在重新应用…'
-  try { await api('/api/apply', {}); await load(); $('#settings-note').textContent = '已重新应用配置' }
-  catch (e) { $('#settings-note').textContent = '重新应用失败：' + e.message }
-  finally { btn.disabled = false }
-}
-$('#open-github').onclick = () => window.open('https://github.com/MontageJourney/alark', '_blank')
-$('#open-issues').onclick = () => window.open('https://github.com/MontageJourney/alark/issues', '_blank')
-$('#check-update').onclick = async () => {
-  const status = $('#update-status')
-  const result = $('#update-result')
-  result.textContent = ''
-  if (!alarkBridge.checkUpdate) { status.textContent = '当前为网页模式，无法检查更新'; return }
-  const btn = $('#check-update')
-  btn.disabled = true; status.textContent = '检查中…'
-  try {
-    const r = await alarkBridge.checkUpdate()
-    if (!r || !r.ok) { status.textContent = ''; result.textContent = '检查更新失败：' + (r?.error || '网络错误'); return }
-    if (r.hasUpdate) {
-      status.textContent = ''
-      result.textContent = `发现新版本 v${r.latest}（当前 v${r.current}）`
-      const link = document.createElement('button')
-      link.className = 'primary'; link.textContent = '打开下载页面'
-      link.onclick = () => window.open(r.url, '_blank')
-      result.appendChild(document.createElement('br')); result.appendChild(link)
-    } else {
-      status.textContent = `已是最新版本 v${r.current}`
-    }
-  } catch (e) { status.textContent = ''; result.textContent = '检查更新失败：' + e.message }
-  finally { btn.disabled = false }
+$('#settings-btn').onclick = () => {
+  if (alarkBridge.openSettings) alarkBridge.openSettings()
+  else window.open('/settings', '_blank')
 }
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return
-  if ($('#settings').classList.contains('on')) $('#settings').classList.remove('on')
-  else if ($('#login').classList.contains('on')) $('#login').classList.remove('on')
+  if ($('#login').classList.contains('on')) $('#login').classList.remove('on')
   else if (openAccountFor) { openAccountFor = null; renderRight(); scheduleDraw() }
 })
 window.addEventListener('focus', () => {
   if (!state) return
-  if ($('#settings').classList.contains('on') || $('#login').classList.contains('on')) return
+  if ($('#login').classList.contains('on')) return
   if (leftView === 'list' && rightView === 'bind') load().catch(() => {})
 })
 for (const id of ['leftBody', 'rightBody']) {

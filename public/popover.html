@@ -13,6 +13,8 @@
     --field-bg:rgba(255,255,255,.34);
     --option-bg:rgba(255,255,255,.58);
     --border-strong:rgba(255,255,255,.70);
+    --link-a:#3b82f6; --link-b:#8b5cf6;
+    --ease:cubic-bezier(.25,.8,.25,1);
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -24,6 +26,7 @@
       --field-bg:rgba(255,255,255,.06);
       --option-bg:rgba(255,255,255,.09);
       --border-strong:rgba(255,255,255,.12);
+      --link-a:#6ea8fe; --link-b:#b7a2ff;
     }
   }
   *{box-sizing:border-box}
@@ -32,18 +35,19 @@
   #shell{position:relative;height:100%;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),var(--glass);border:1px solid var(--border-strong);box-shadow:0 0 0 .5px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.5)}
   @media (prefers-color-scheme: dark){#shell{background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),var(--glass);box-shadow:0 0 0 .5px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}}
   [hidden]{display:none!important}
-  button{font:inherit;cursor:pointer}
+  button{font:inherit;cursor:pointer;transition:border-color .22s var(--ease),color .22s var(--ease),background .22s var(--ease),transform .2s var(--ease)}
+  button:active{transform:scale(.97)}
   button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 12px 0}
   section{background:var(--panel);border:1px solid var(--border-strong);border-radius:14px;padding:12px 12px 11px;flex:none;box-shadow:0 1px 2px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.35)}
   .muted{color:var(--dim);font-size:11.5px}
   .agent-list{display:flex;flex-direction:column;gap:9px}
-  .agent-card{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:color-mix(in srgb,var(--accent) 2%,var(--panel));transition:border-color .15s,box-shadow .15s}
+  .agent-card{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:color-mix(in srgb,var(--accent) 2%,var(--panel));transition:border-color .22s var(--ease),box-shadow .22s var(--ease)}
   .agent-card:hover{border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
   .agent-card.expanded{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 3px 12px rgba(16,24,40,.06)}
   .agent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
   .agent-name{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .account-trigger{width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);color:var(--text);text-align:left;transition:border-color .15s,background .15s,box-shadow .15s}
+  .account-trigger{width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);color:var(--text);text-align:left;transition:border-color .22s var(--ease),background .22s var(--ease),box-shadow .22s var(--ease)}
   .account-trigger:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--option-bg)}
   .account-trigger.open{border-color:var(--accent);background:var(--option-bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
   .account-trigger .bound-main{display:flex;align-items:flex-start;gap:7px;min-width:0;flex:1}
@@ -53,13 +57,14 @@
   .bound-main .bound-name{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
   .bound-main .bound-name.unbound{color:var(--dim);font-weight:450}
   .bound-main .bound-id{font-size:10px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
-  .account-trigger .chev{flex:none;color:var(--dim);transition:transform .18s,color .18s}
+  .account-trigger .chev{flex:none;color:var(--dim);transition:transform .24s var(--ease),color .24s var(--ease)}
   .account-trigger.open .chev{transform:rotate(180deg);color:var(--accent)}
-  .bind-panel{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+  .bind-panel{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);animation:reveal .28s var(--ease) both;transform-origin:top center}
   .bind-options{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
-  .bind-option{display:grid;grid-template-columns:12px minmax(0,1fr);align-items:start;gap:6px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--option-bg);text-align:left;color:var(--text)}
+  .bind-option{display:grid;grid-template-columns:12px minmax(0,1fr);align-items:start;gap:6px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--option-bg);text-align:left;color:var(--text);transition:border-color .22s var(--ease),background .22s var(--ease),transform .22s var(--ease)}
   .bind-option:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--option-bg))}
   .bind-option:disabled{opacity:.55;cursor:default}
+  .bind-option{animation:optIn .26s var(--ease) both;animation-delay:calc(var(--i,0)*24ms)}
   .bind-option.current{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--option-bg))}
   .opt-dot{display:flex;align-items:center;justify-content:flex-start;padding-top:5px;min-height:18px}
   .opt-text{display:flex;flex-direction:column;min-width:0;gap:1px}
@@ -70,7 +75,13 @@
   .lark-sec{padding:11px 12px 10px}
   .relation{position:relative;display:flex;justify-content:space-between;gap:24px;min-height:30px}
   .relation .links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
-  .relation .links path{fill:none;stroke:color-mix(in srgb,var(--accent) 34%,var(--line));stroke-width:1.4;stroke-linecap:round}
+  .relation .links .link-group{transition:opacity .25s var(--ease)}
+  .relation .links .link-glow{fill:none;stroke:url(#linkGrad);stroke-width:7;opacity:.14;stroke-linecap:round;filter:blur(2px)}
+  .relation .links .link-core{fill:none;stroke:url(#linkGrad);stroke-width:1.7;opacity:.9;stroke-linecap:round}
+  .relation .links .link-ring{fill:var(--panel);stroke:url(#linkGrad);stroke-width:1.5}
+  .relation .links .lg-a{stop-color:var(--link-a)} .relation .links .lg-b{stop-color:var(--link-b)}
+  .relation .links.has-focus .link-group{opacity:.14}
+  .relation .links.has-focus .link-group.hot{opacity:1}
   .rel-col{position:relative;z-index:1;display:flex;flex-direction:column;gap:1px;min-width:0}
   .rel-col.accounts{flex:1 1 auto;max-width:212px}
   .rel-col.agents{flex:0 0 112px;width:112px}
@@ -83,8 +94,8 @@
   .status-dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--line)}
   .status-dot.ok{background:var(--ok)} .status-dot.warn{background:var(--warn)} .status-dot.bad{background:var(--bad)} .status-dot.dim{background:var(--dim)}
   footer{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px 12px 11px}
-  #footer-status{justify-self:center;font-size:11.5px;font-weight:500;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .18s;min-width:0;max-width:100%;padding:4px 10px;border:1px solid transparent;border-radius:999px;background:transparent}
-  #footer-status.on{opacity:1;background:color-mix(in srgb,var(--panel) 72%,transparent);border-color:var(--border-strong);box-shadow:0 4px 14px rgba(15,23,42,.12);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+  #footer-status{justify-self:center;font-size:11.5px;font-weight:500;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px) scale(.96);transition:opacity .22s var(--ease),transform .22s var(--ease),background .22s var(--ease),border-color .22s var(--ease);min-width:0;max-width:100%;padding:4px 10px;border:1px solid transparent;border-radius:999px;background:transparent}
+  #footer-status.on{opacity:1;transform:none;background:color-mix(in srgb,var(--panel) 72%,transparent);border-color:var(--border-strong);box-shadow:0 4px 14px rgba(15,23,42,.12);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
   #footer-status.err{color:var(--bad)}
   .refresh-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dim)}
   .refresh-btn:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
@@ -94,6 +105,9 @@
   .open-btn:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .open-btn svg{width:13px;height:13px;opacity:.8}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes reveal{from{opacity:0;transform:translateY(-6px) scale(.992)}to{opacity:1;transform:none}}
+  @keyframes optIn{from{opacity:0;transform:translateY(-4px) scale(.986)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important}}
 </style>
 </head>
 <body>
@@ -172,8 +186,8 @@ function renderAgents() {
       // The current account is already shown (with its full App ID) in the box
       // above, so only the other accounts are listed below. Every option uses
       // the same structure: status dot + "name · tail", full App ID on line 2.
-      const options = state.accounts.filter((acc) => acc.profile !== a.bound).map((acc) => `
-        <button class="bind-option" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
+      const options = state.accounts.filter((acc) => acc.profile !== a.bound).map((acc, idx) => `
+        <button class="bind-option" style="--i:${idx}" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
           <span class="opt-dot">${statusDot(acc.tokenStatus)}</span>
           <span class="opt-text">
             <span class="opt-name">${esc(acc.label)} <span class="id-tail">· ${esc(tail(acc.profile))}</span></span>
@@ -181,7 +195,7 @@ function renderAgents() {
           </span>
         </button>`).join('')
       const unbind = a.bound
-        ? `<button class="bind-option unbind" data-choose-agent="${esc(a.id)}" data-choose-profile="" ${binding ? 'disabled' : ''}>
+        ? `<button class="bind-option unbind" style="--i:${state.accounts.length}" data-choose-agent="${esc(a.id)}" data-choose-profile="" ${binding ? 'disabled' : ''}>
              <span class="opt-dot"></span>
              <span class="opt-text"><span class="opt-name">不绑定</span><span class="opt-id">解除当前 Lark 账号绑定</span></span>
            </button>`
@@ -236,9 +250,10 @@ function drawRelations() {
   svg.setAttribute('width', rect.width)
   svg.setAttribute('height', rect.height)
   svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`)
-  svg.innerHTML = ''
+  svg.classList.remove('has-focus')
   const accounts = [...box.querySelectorAll('[data-rel-account]')]
   const agents = [...box.querySelectorAll('[data-rel-agent]')]
+  let groups = ''
   for (const ag of state.agents) {
     if (!ag.bound) continue
     const accEl = accounts.find((el) => el.dataset.relAccount === ag.bound)
@@ -252,12 +267,26 @@ function drawRelations() {
     const y1 = ar.top - rect.top + ar.height / 2
     const x2 = br.left - rect.left - 4
     const y2 = br.top - rect.top + br.height / 2
-    const mx = Math.max(12, (x2 - x1) * 0.5)
-    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-    p.setAttribute('d', `M ${x1} ${y1} C ${x1 + mx} ${y1}, ${x2 - mx} ${y2}, ${x2} ${y2}`)
-    svg.appendChild(p)
+    const mx = Math.max(16, (x2 - x1) * 0.5)
+    const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + mx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - mx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`
+    groups += `<g class="link-group" data-link-from="${esc(ag.bound)}" data-link-to="${esc(ag.id)}">
+      <path class="link-glow" d="${d}"/>
+      <path class="link-core" d="${d}"/>
+      <circle class="link-ring" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.1"/>
+      <circle class="link-ring" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.1"/>
+    </g>`
   }
+  svg.innerHTML = `<defs><linearGradient id="linkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="lg-a"/><stop offset="1" class="lg-b"/></linearGradient></defs>${groups}`
 }
+function focusLinks(kind, id) {
+  const svg = $('#links')
+  if (!svg) return
+  const groups = [...svg.querySelectorAll('.link-group')]
+  const hot = id == null ? [] : groups.filter((g) => kind === 'account' ? g.dataset.linkFrom === id : g.dataset.linkTo === id)
+  svg.classList.toggle('has-focus', hot.length > 0)
+  groups.forEach((g) => g.classList.toggle('hot', hot.includes(g)))
+}
+
 function fitWindow() {
   const main = document.querySelector('main')
   const footer = document.querySelector('footer')
@@ -268,9 +297,22 @@ function fitWindow() {
   const total = Math.ceil(parseFloat(cs.paddingTop || '0') + secH + gap * Math.max(0, main.children.length - 1) + footer.getBoundingClientRect().height) + 2
   if (window.alark && window.alark.resizePopover) window.alark.resizePopover(total)
 }
+function bindRelationHovers() {
+  const box = $('#relation')
+  if (!box) return
+  box.querySelectorAll('[data-rel-account]').forEach((el) => {
+    el.addEventListener('mouseenter', () => focusLinks('account', el.dataset.relAccount))
+    el.addEventListener('mouseleave', () => focusLinks(null))
+  })
+  box.querySelectorAll('[data-rel-agent]').forEach((el) => {
+    el.addEventListener('mouseenter', () => focusLinks('agent', el.dataset.relAgent))
+    el.addEventListener('mouseleave', () => focusLinks(null))
+  })
+}
 function render() {
   renderAgents()
   renderAccounts()
+  bindRelationHovers()
   requestAnimationFrame(() => {
     fitWindow()
     requestAnimationFrame(drawRelations)
