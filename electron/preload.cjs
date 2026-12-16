@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('alark', {
   getVersion: () => ipcRenderer.invoke('alark:get-version'),
   checkUpdate: () => ipcRenderer.invoke('alark:check-update'),
   resizePopover: (height) => ipcRenderer.send('alark:resize-popover', height),
+  openDataDir: () => ipcRenderer.invoke('alark:open-data-dir'),
 })

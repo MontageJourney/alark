@@ -486,7 +486,10 @@ async function statePayload() {
   const order = state.order || []
   const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length)
   accounts.sort((a, b) => rank(a.profile) - rank(b.profile) || (a.label > b.label ? 1 : -1))
+  let version = ''
+  try { version = JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'), 'utf8')).version || '' } catch {}
   return {
+    version,
     larkCli: LARK,
     larkVersion: await larkVersion(),
     dataDir: DATA_DIR,

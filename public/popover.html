@@ -43,19 +43,21 @@
   .agent-card.expanded{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 3px 12px rgba(16,24,40,.06)}
   .agent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
   .agent-name{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .account-trigger{width:100%;height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);color:var(--text);text-align:left;transition:border-color .15s,background .15s,box-shadow .15s}
+  .account-trigger{width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--field-bg);color:var(--text);text-align:left;transition:border-color .15s,background .15s,box-shadow .15s}
   .account-trigger:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--option-bg)}
   .account-trigger.open{border-color:var(--accent);background:var(--option-bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
-  .account-trigger .bound-main{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
-  .bound-main .dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
+  .account-trigger .bound-main{display:flex;align-items:flex-start;gap:7px;min-width:0;flex:1}
+  .bound-main .dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;margin-top:5px}
   .bound-main .dot.on{background:var(--ok)}
-  .bound-main .bound-name{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bound-main .bound-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+  .bound-main .bound-name{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
   .bound-main .bound-name.unbound{color:var(--dim);font-weight:450}
+  .bound-main .bound-id{font-size:10px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
   .account-trigger .chev{flex:none;color:var(--dim);transition:transform .18s,color .18s}
   .account-trigger.open .chev{transform:rotate(180deg);color:var(--accent)}
   .bind-panel{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
   .bind-options{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
-  .bind-option{display:grid;grid-template-columns:12px minmax(0,1fr) 16px;align-items:start;gap:6px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--option-bg);text-align:left;color:var(--text)}
+  .bind-option{display:grid;grid-template-columns:12px minmax(0,1fr);align-items:start;gap:6px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--option-bg);text-align:left;color:var(--text)}
   .bind-option:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--option-bg))}
   .bind-option:disabled{opacity:.55;cursor:default}
   .bind-option.current{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--option-bg))}
@@ -63,8 +65,6 @@
   .opt-text{display:flex;flex-direction:column;min-width:0;gap:1px}
   .opt-name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
   .opt-id{font-size:10px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
-  .opt-mark{display:flex;align-items:center;justify-content:flex-end;padding-top:3px;color:var(--accent)}
-  .opt-mark svg{width:14px;height:14px}
   .bind-option.unbind .opt-name{color:var(--dim);font-weight:500}
   .bind-option.unbind .opt-id{font-family:inherit}
   .lark-sec{padding:11px 12px 10px}
@@ -83,8 +83,8 @@
   .status-dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--line)}
   .status-dot.ok{background:var(--ok)} .status-dot.warn{background:var(--warn)} .status-dot.bad{background:var(--bad)} .status-dot.dim{background:var(--dim)}
   footer{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px 12px 11px}
-  #footer-status{font-size:11.5px;font-weight:550;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .18s;min-width:0}
-  #footer-status.on{opacity:1}
+  #footer-status{justify-self:center;font-size:11.5px;font-weight:500;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .18s;min-width:0;max-width:100%;padding:4px 10px;border:1px solid transparent;border-radius:999px;background:transparent}
+  #footer-status.on{opacity:1;background:color-mix(in srgb,var(--panel) 72%,transparent);border-color:var(--border-strong);box-shadow:0 4px 14px rgba(15,23,42,.12);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
   #footer-status.err{color:var(--bad)}
   .refresh-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dim)}
   .refresh-btn:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 6%,transparent)}
@@ -169,26 +169,21 @@ function renderAgents() {
     const boundLabel = bound ? shortLabel(a.bound) : ''
     let panel = ''
     if (expanded) {
-      // Every option uses the same layout as the account box: status dot +
-      // "name · tail", with the full App ID on the next line. The current
-      // account is included and marked with a check.
-      const options = state.accounts.map((acc) => {
-        const current = a.bound === acc.profile
-        return `
-        <button class="bind-option ${current ? 'current' : ''}" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
+      // The current account is already shown (with its full App ID) in the box
+      // above, so only the other accounts are listed below. Every option uses
+      // the same structure: status dot + "name · tail", full App ID on line 2.
+      const options = state.accounts.filter((acc) => acc.profile !== a.bound).map((acc) => `
+        <button class="bind-option" data-choose-agent="${esc(a.id)}" data-choose-profile="${esc(acc.profile)}" ${binding ? 'disabled' : ''}>
           <span class="opt-dot">${statusDot(acc.tokenStatus)}</span>
           <span class="opt-text">
             <span class="opt-name">${esc(acc.label)} <span class="id-tail">· ${esc(tail(acc.profile))}</span></span>
             <span class="opt-id">${esc(acc.profile)}</span>
           </span>
-          <span class="opt-mark">${current ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</span>
-        </button>`
-      }).join('')
+        </button>`).join('')
       const unbind = a.bound
         ? `<button class="bind-option unbind" data-choose-agent="${esc(a.id)}" data-choose-profile="" ${binding ? 'disabled' : ''}>
              <span class="opt-dot"></span>
              <span class="opt-text"><span class="opt-name">不绑定</span><span class="opt-id">解除当前 Lark 账号绑定</span></span>
-             <span class="opt-mark"></span>
            </button>`
         : ''
       panel = `<div class="bind-panel"><div class="bind-options">${options}${unbind}</div></div>`
@@ -199,7 +194,10 @@ function renderAgents() {
         <button class="account-trigger ${expanded ? 'open' : ''}" data-toggle-agent="${esc(a.id)}" aria-expanded="${expanded}">
           <span class="bound-main">
             <span class="dot ${bound ? 'on' : ''}"></span>
-            ${bound ? `<span class="bound-name">${esc(boundLabel)}</span>` : '<span class="bound-name unbound">未绑定</span>'}
+            <span class="bound-text">
+              <span class="bound-name ${bound ? '' : 'unbound'}">${bound ? esc(boundLabel) : '未绑定'}</span>
+              ${expanded && bound ? `<span class="bound-id">${esc(a.bound)}</span>` : ''}
+            </span>
           </span>
           <svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
@@ -225,16 +223,8 @@ function renderAccounts() {
         <span class="rel-name">${esc(acc.label)} <span class="id-tail">· ${esc(tail(acc.profile))}</span></span>
       </div>`
   }).join('')
-  // Order agents by account groups to avoid tangled crossing lines in the graph.
-  const orderedAgents = []
-  const seen = new Set()
-  for (const acc of state.accounts) {
-    for (const ag of state.agents) {
-      if (ag.bound === acc.profile && !seen.has(ag.id)) { seen.add(ag.id); orderedAgents.push(ag) }
-    }
-  }
-  for (const ag of state.agents) if (!seen.has(ag.id)) orderedAgents.push(ag)
-  agHost.innerHTML = orderedAgents.map((ag) => `
+  // Keep the exact same Agent order as the Agent cards (and Panel).
+  agHost.innerHTML = state.agents.map((ag) => `
     <div class="rel-agent ${ag.bound ? '' : 'unbound'}" data-rel-agent="${esc(ag.id)}" title="${ag.bound ? `已连接 ${esc(shortLabel(ag.bound))}` : '未绑定 Lark 账号'}">${esc(ag.name)}</div>`).join('')
 }
 function drawRelations() {

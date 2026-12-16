@@ -1,6 +1,7 @@
 // Electron shell for Alark: menu-bar app with a compact popover and a full panel.
 import { app, BrowserWindow, shell, Tray, Menu, nativeImage, ipcMain, screen, net } from 'electron'
 import path from 'node:path'
+import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import liquidGlass from 'electron-liquid-glass'
 import { startServer } from '../server.mjs'
@@ -15,6 +16,7 @@ let popoverWin = null
 let quitting = false
 let lastPopoverBlur = 0
 let popoverGlassApplied = false
+let panelGlassApplied = false
 let dockVisible = false
 let lastDockChange = 0
 let dockTimer = null
@@ -77,18 +79,25 @@ function createPanel() {
   if (panelWin) return panelWin
   panelWin = new BrowserWindow({
     width: 1120,
-    height: 760,
-    minWidth: 860,
+    height: 660,
+    minWidth: 900,
     minHeight: 560,
     title: 'Alark',
-    backgroundColor: '#f6f7f9',
     show: false,
+    titleBarStyle: 'hiddenInset',
+    trafficLightPosition: { x: 18, y: 20 },
+    transparent: true,
+    backgroundColor: '#00000000',
+    roundedCorners: true,
+    hasShadow: true,
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
+  if (typeof panelWin.setWindowButtonVisibility === 'function') panelWin.setWindowButtonVisibility(true)
   panelWin.once('ready-to-show', () => {
     if (!quitting) presentPanel()
   })
   panelWin.loadURL(`${srv.url}/`)
+  panelWin.webContents.once('did-finish-load', () => applyWindowGlass(panelWin, 'panel', 14))
   attachExternalLinks(panelWin)
   // Closing the window hides it; the app keeps running in the menu bar.
   panelWin.on('close', (event) => {
@@ -101,21 +110,28 @@ function createPanel() {
 
 // Real macOS 26+ Liquid Glass (NSGlassEffectView) through electron-liquid-glass;
 // falls back to the native NSVisualEffectView material on older systems.
-function applyPopoverGlass() {
-  if (!popoverWin || popoverGlassApplied || process.platform !== 'darwin') return
+function applyWindowGlass(win, kind, cornerRadius) {
+  if (!win || process.platform !== 'darwin') return
+  if (kind === 'popover' && popoverGlassApplied) return
+  if (kind === 'panel' && panelGlassApplied) return
   try {
     if (liquidGlass && liquidGlass.isGlassSupported && liquidGlass.isGlassSupported()) {
-      const id = liquidGlass.addView(popoverWin.getNativeWindowHandle(), { cornerRadius: 18 })
+      const id = liquidGlass.addView(win.getNativeWindowHandle(), { cornerRadius })
       if (id >= 0) {
-        popoverGlassApplied = true
-        console.log('[alark] native Liquid Glass applied, id=', id)
+        if (kind === 'popover') popoverGlassApplied = true
+        else panelGlassApplied = true
+        console.log(`[alark] native Liquid Glass applied (${kind}), id=`, id)
         return
       }
     }
   } catch (err) {
-    console.error('[alark] native Liquid Glass failed:', err?.message || err)
+    console.error(`[alark] native Liquid Glass failed (${kind}):`, err?.message || err)
   }
-  try { popoverWin.setVibrancy('popover'); popoverGlassApplied = true } catch {}
+  try {
+    win.setVibrancy(kind === 'panel' ? 'under-window' : 'popover')
+    if (kind === 'popover') popoverGlassApplied = true
+    else panelGlassApplied = true
+  } catch {}
 }
 
 function createPopover() {
@@ -140,7 +156,7 @@ function createPopover() {
   })
   popoverWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
   popoverWin.loadURL(`${srv.url}/popover`)
-  popoverWin.webContents.once('did-finish-load', () => applyPopoverGlass())
+  popoverWin.webContents.once('did-finish-load', () => applyWindowGlass(popoverWin, 'popover', 18))
   attachExternalLinks(popoverWin)
   popoverWin.on('blur', () => {
     if (quitting) return
@@ -259,6 +275,9 @@ if (!gotLock) {
 } else {
   ipcMain.handle('alark:get-version', () => app.getVersion())
   ipcMain.handle('alark:check-update', () => checkForUpdate())
+  ipcMain.handle('alark:open-data-dir', async () => {
+    try { return await shell.openPath(path.join(os.homedir(), '.alark')) } catch (err) { return String(err?.message || err) }
+  })
   ipcMain.on('alark:open-panel', () => {
     showPanel()
     if (popoverWin) popoverWin.hide()
