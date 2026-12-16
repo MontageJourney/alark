@@ -1,65 +1,128 @@
-// Electron shell for Alark: menu-bar app with one window (no Dock icon).
-import { app, BrowserWindow, shell, Tray, Menu, nativeImage } from 'electron'
+// Electron shell for Alark: menu-bar app with a compact popover and a full panel.
+import { app, BrowserWindow, shell, Tray, Menu, nativeImage, ipcMain, screen, net } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { startServer } from '../server.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-let win = null
+const PRELOAD = path.join(__dirname, 'preload.cjs')
+const REPO_LATEST = 'https://api.github.com/repos/MontageJourney/alark/releases/latest'
 let srv = null
 let tray = null
+let panelWin = null
+let popoverWin = null
 let quitting = false
+let lastPopoverBlur = 0
 
-async function boot() {
-  if (!srv) srv = await startServer({ port: Number(process.env.FEISHU_HUB_PORT || 0) })
-  if (win) return win
-  win = new BrowserWindow({
-    width: 1260,
-    height: 860,
-    minWidth: 900,
-    minHeight: 600,
-    title: 'Alark',
-    backgroundColor: '#f6f7f9',
-    show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
-  })
-  win.once('ready-to-show', () => {
-    if (!quitting) {
-      win.show()
-      win.focus()
-    }
-  })
-  win.loadURL(srv.url)
-
-  // lark-cli 的授权页、二维码链接都交给系统浏览器
+function attachExternalLinks(win) {
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url)
     return { action: 'deny' }
   })
   win.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(srv.url)) {
+    if (!srv || !url.startsWith(srv.url)) {
       event.preventDefault()
       if (/^https?:\/\//.test(url)) shell.openExternal(url)
     }
   })
-  // Closing the window hides it; the app keeps running in the menu bar.
-  win.on('close', (event) => {
-    if (!quitting) {
-      event.preventDefault()
-      win.hide()
-    }
-  })
-  win.on('closed', () => { win = null })
-  return win
 }
 
-async function showWindow() {
-  if (!win) await boot()
-  if (!win) return
-  if (win.isMinimized()) win.restore()
-  win.show()
-  win.focus()
+function createPanel() {
+  if (panelWin) return panelWin
+  panelWin = new BrowserWindow({
+    width: 1120,
+    height: 760,
+    minWidth: 860,
+    minHeight: 560,
+    title: 'Alark',
+    backgroundColor: '#f6f7f9',
+    show: false,
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
+  })
+  panelWin.once('ready-to-show', () => {
+    if (!quitting) { panelWin.show(); panelWin.focus() }
+  })
+  panelWin.loadURL(`${srv.url}/`)
+  attachExternalLinks(panelWin)
+  // Closing the window hides it; the app keeps running in the menu bar.
+  panelWin.on('close', (event) => {
+    if (!quitting) { event.preventDefault(); panelWin.hide() }
+  })
+  panelWin.on('closed', () => { panelWin = null })
+  return panelWin
+}
+
+function createPopover() {
+  if (popoverWin) return popoverWin
+  popoverWin = new BrowserWindow({
+    width: 400,
+    height: 620,
+    show: false,
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    hasShadow: true,
+    backgroundColor: '#f4f5f7',
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
+  })
+  popoverWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+  popoverWin.loadURL(`${srv.url}/popover`)
+  attachExternalLinks(popoverWin)
+  popoverWin.on('blur', () => {
+    if (quitting) return
+    lastPopoverBlur = Date.now()
+    if (!popoverWin.webContents.isDevToolsOpened()) popoverWin.hide()
+  })
+  popoverWin.on('close', (event) => {
+    if (!quitting) { event.preventDefault(); popoverWin.hide() }
+  })
+  popoverWin.on('closed', () => { popoverWin = null })
+  return popoverWin
+}
+
+function showPanel() {
+  if (!srv) return
+  if (!panelWin) createPanel()
+  if (panelWin.isMinimized()) panelWin.restore()
+  panelWin.show()
+  panelWin.focus()
   try { app.focus({ steal: true }) } catch {}
+}
+
+function positionPopover() {
+  if (!popoverWin || !tray) return
+  const bounds = tray.getBounds()
+  const [w, h] = popoverWin.getSize()
+  const display = screen.getDisplayNearestPoint({ x: bounds.x, y: bounds.y })
+  const area = display.workArea
+  let x = Math.round(bounds.x + bounds.width / 2 - w / 2)
+  let y = Math.round(bounds.y + bounds.height + 6)
+  x = Math.max(area.x + 8, Math.min(x, area.x + area.width - w - 8))
+  y = Math.max(area.y + 8, Math.min(y, area.y + area.height - h - 8))
+  popoverWin.setPosition(x, y, false)
+}
+
+function showPopover() {
+  if (!srv) return
+  if (!popoverWin) createPopover()
+  positionPopover()
+  popoverWin.show()
+  popoverWin.focus()
+  try { app.focus({ steal: true }) } catch {}
+}
+
+function togglePopover() {
+  if (!popoverWin) return
+  if (popoverWin.isVisible()) { popoverWin.hide(); return }
+  // Clicking the tray icon makes the popover lose focus just before the click
+  // event; don't immediately reopen it in that case.
+  if (Date.now() - lastPopoverBlur < 300) return
+  showPopover()
 }
 
 function createTray() {
@@ -69,19 +132,74 @@ function createTray() {
   icon.setTemplateImage(true)
   tray = new Tray(icon)
   tray.setToolTip('Alark')
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: '打开 Alark', click: () => { showWindow() } },
+  const menu = Menu.buildFromTemplate([
+    { label: '打开 Panel', click: () => { showPanel() } },
+    { label: '打开 Popover', click: () => { showPopover() } },
     { type: 'separator' },
     { label: '退出 Alark', click: () => { quitting = true; app.quit() } },
-  ]))
-  tray.on('double-click', () => { showWindow() })
+  ])
+  tray.on('click', () => { togglePopover() })
+  tray.on('right-click', () => { tray.popUpContextMenu(menu) })
+}
+
+function compareVersions(a, b) {
+  const pa = String(a || '').split('-')[0].split('.').map((n) => parseInt(n, 10) || 0)
+  const pb = String(b || '').split('-')[0].split('.').map((n) => parseInt(n, 10) || 0)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0)
+    if (d) return d > 0 ? 1 : -1
+  }
+  return 0
+}
+
+async function checkForUpdate() {
+  const current = app.getVersion()
+  try {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 8000)
+    let res
+    try {
+      res = await net.fetch(REPO_LATEST, {
+        headers: { 'User-Agent': `Alark/${current}`, Accept: 'application/vnd.github+json' },
+        signal: controller.signal,
+      })
+    } finally {
+      clearTimeout(timer)
+    }
+    if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`)
+    const data = await res.json()
+    const latest = String(data.tag_name || '').replace(/^v/, '')
+    return {
+      ok: true,
+      current,
+      latest,
+      hasUpdate: compareVersions(latest, current) > 0,
+      url: data.html_url || 'https://github.com/MontageJourney/alark/releases',
+    }
+  } catch (err) {
+    return { ok: false, current, error: err?.name === 'AbortError' ? '请求超时' : String(err?.message || err) }
+  }
+}
+
+async function boot() {
+  if (!srv) srv = await startServer({ port: Number(process.env.FEISHU_HUB_PORT || 0) })
+  if (!panelWin) createPanel()
+  if (!popoverWin) createPopover()
 }
 
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
   app.quit()
 } else {
-  app.on('second-instance', () => { showWindow() })
+  ipcMain.handle('alark:get-version', () => app.getVersion())
+  ipcMain.handle('alark:check-update', () => checkForUpdate())
+  ipcMain.on('alark:open-panel', () => {
+    showPanel()
+    if (popoverWin) popoverWin.hide()
+  })
+  ipcMain.on('alark:hide-popover', () => { if (popoverWin) popoverWin.hide() })
+
+  app.on('second-instance', () => { showPanel() })
 
   app.whenReady().then(async () => {
     // Menu-bar only: hide the Dock icon (also set by LSUIElement in Info.plist).
@@ -92,8 +210,8 @@ if (!gotLock) {
     await boot()
   })
 
-  // On macOS keep running in the menu bar even when the window is closed.
+  // On macOS keep running in the menu bar even when windows are closed.
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
-  app.on('activate', () => { showWindow() })
+  app.on('activate', () => { showPanel() })
   app.on('before-quit', () => { quitting = true; srv?.close?.() })
 }

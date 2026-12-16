@@ -4,7 +4,13 @@
 
 基于官方 `lark-cli` 的多 profile 能力：每个 Agent 一个 shim 目录，固定带 `--profile`，所以多个 Agent 可以并发使用不同飞书账号，互不干扰。
 
-![Alark](docs/screenshot.png)
+Panel（完整管理界面）：
+
+![Alark Panel](docs/screenshot.png)
+
+Popover（点击菜单栏图标）：
+
+![Alark Popover](docs/popover.png)
 
 ## 功能
 
@@ -15,11 +21,12 @@
 - 在 PATH 靠前的目录放置 `lark-cli` 路由脚本：识别调用方 Agent 后转发到对应 shim
 - WorkBuddy 使用自带 `lark-cli` 且走全局默认账号：Alark 会把全局默认账号同步为 WorkBuddy 当前绑定，切换后立刻生效（同一对话无需重启）
 - 账号与 Agent 都支持拖拽排序
-- 内置 Agent：DeepSeek Harness、Codex、WorkBuddy；可在界面中追加 Claude Code、Gemini CLI、OpenCode
+- 内置 Agent（均经本机验证）：DeepSeek Harness、Codex、WorkBuddy
 - 每个 Agent 一个 shim：`~/.alark/shims/<agent>/lark-cli` → `lark-cli --profile <App ID> "$@"`
 - 数据保存在 `~/.alark`；App Secret 只经 stdin 交给 `lark-cli`（由它存进 macOS Keychain），本工具不保存
 - 账号授权 token 过期（例如重启电脑后）会自动静默刷新，不需要重新登录；只有刷新 token 本身过期（长期未使用）才需要重新授权
-- 菜单栏常驻图标，不在程序坞显示；关闭窗口后仍在菜单栏运行，可从菜单栏重新打开或退出
+- 菜单栏常驻图标，不在程序坞显示：左键点击显示 **Popover**（快速切换 Agent 绑定账号、查看账号授权状态、刷新、打开 Panel）；右键菜单可打开 Panel 或退出
+- **Panel** 保留完整管理功能（添加/登录账号、拖拽排序、移除 Agent 等），右上角「设置」可查看当前版本并检查更新
 
 ## 前置条件
 
@@ -29,7 +36,7 @@
 
 ## 安装
 
-- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.8.0-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
+- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-0.9.0-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
 - 或按下面的「从源码构建」自行构建
 
 ## 首次打开提示
@@ -46,6 +53,8 @@ App 只做了 ad-hoc 签名，没有 Apple Developer ID / 公证，所以从网�
 ## 使用
 
 1. 打开 Alark（`/Applications/Alark.app`；或 `node server.mjs` 后访问 <http://127.0.0.1:7788>）
+   - 菜单栏点击图标显示 Popover：切换 Agent 绑定的飞书账号、查看账号状态、刷新、打开 Panel
+   - Panel 是完整管理界面：右上角「设置」可以查看版本并检查更新
 2. 点「飞书账号」左下角 ＋，填入显示名、App ID、App Secret → 添加并登录 → 打开授权页完成授权
 3. 在「Agent」下拉选择账号 → 点「绑定」；点击 Agent 名字可展开详情、移除 Agent
 4. 右上角「刷新」同步账号授权状态与绑定状态
@@ -63,9 +72,8 @@ App 只做了 ad-hoc 签名，没有 Apple Developer ID / 公证，所以从网�
       binDir: /Users/<you>/.alark/shims/dsh
   ```
 
-- **Codex / Claude Code / Gemini CLI / OpenCode**：Alark 会自动维护它们的全局规则文件（`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`）里的托管块；也可以把 `~/.alark/shims/<agent>` 放到该 Agent 的 PATH 最前面
+- **Codex**：Alark 自动维护 `~/.codex/AGENTS.md` 里的托管块，也可以把 `~/.alark/shims/codex` 放到 PATH 最前面
 - **WorkBuddy**：使用它自带的 `lark-cli`，Alark 会把全局默认账号同步为 WorkBuddy 的绑定账号
-- 可选 Agent 在「Agent」面板左下角 ＋ 中添加或移除
 
 ## 从源码构建
 

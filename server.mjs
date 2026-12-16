@@ -39,9 +39,6 @@ const AGENT_CATALOG = [
   { id: 'dsh', name: 'DeepSeek Harness', how: 'connector binDir → shim 目录', core: true },
   { id: 'codex', name: 'Codex', how: 'AGENTS.md 规则 + shim 目录进 PATH', core: true, instruction: () => path.join(HOME, '.codex', 'AGENTS.md') },
   { id: 'workbuddy', name: 'WorkBuddy', how: 'AGENTS.md 规则（GUI 继承登录 shell 环境）', core: true, instruction: () => path.join(HOME, '.codebuddy', 'AGENTS.md') },
-  { id: 'claude', name: 'Claude Code', how: 'CLAUDE.md 规则 + ~/.claude/skills 技能链接', core: false, instruction: () => path.join(HOME, '.claude', 'CLAUDE.md'), skillsDir: () => path.join(HOME, '.claude', 'skills'), detect: () => path.join(HOME, '.claude') },
-  { id: 'gemini', name: 'Gemini CLI', how: 'GEMINI.md 规则 + shim 目录进 PATH', core: false, instruction: () => path.join(HOME, '.gemini', 'GEMINI.md'), detect: () => path.join(HOME, '.gemini') },
-  { id: 'opencode', name: 'OpenCode', how: 'AGENTS.md 规则 + shim 目录进 PATH', core: false, instruction: () => path.join(HOME, '.config', 'opencode', 'AGENTS.md'), detect: () => path.join(HOME, '.config', 'opencode') },
 ]
 const CORE_AGENT_IDS = AGENT_CATALOG.filter((a) => a.core).map((a) => a.id)
 
@@ -368,39 +365,18 @@ async function removeManagedBlock(file) {
   else await fsp.rm(file, { force: true })
 }
 
-async function removeFeishuSkillLinks(agent) {
-  if (!agent.skillsDir) return 0
-  const dst = agent.skillsDir()
-  let entries
-  try { entries = await fsp.readdir(dst, { withFileTypes: true }) } catch { return 0 }
-  let removed = 0
-  for (const e of entries) {
-    if (!e.name.startsWith('lark-')) continue
-    const target = path.join(dst, e.name)
-    try {
-      const st = await fsp.lstat(target)
-      if (st.isSymbolicLink()) { await fsp.unlink(target); removed++ }
-    } catch {}
+// Support for unverified optional agents was removed in 0.9.0; clean up any
+// shims / managed instruction blocks left over from earlier versions.
+async function cleanupRemovedAgents() {
+  const removed = [
+    { id: 'claude', instruction: path.join(HOME, '.claude', 'CLAUDE.md') },
+    { id: 'gemini', instruction: path.join(HOME, '.gemini', 'GEMINI.md') },
+    { id: 'opencode', instruction: path.join(HOME, '.config', 'opencode', 'AGENTS.md') },
+  ]
+  for (const a of removed) {
+    try { await fsp.rm(path.join(SHIM_ROOT, a.id), { recursive: true, force: true }) } catch {}
+    try { await removeManagedBlock(a.instruction) } catch {}
   }
-  return removed
-}
-
-// Link the shared lark skills into an agent's own skills directory (Claude Code).
-async function ensureFeishuSkillLinks(agent) {
-  const src = path.join(HOME, '.agents', 'skills')
-  let entries
-  try { entries = await fsp.readdir(src, { withFileTypes: true }) } catch { return 0 }
-  const dst = agent.skillsDir()
-  await fsp.mkdir(dst, { recursive: true })
-  let linked = 0
-  for (const e of entries) {
-    if (!e.isDirectory() || !e.name.startsWith('lark-')) continue
-    const target = path.join(dst, e.name)
-    try { await fsp.lstat(target); continue } catch {}
-    await fsp.symlink(path.join(src, e.name), target)
-    linked++
-  }
-  return linked
 }
 
 async function writeAgentInstructions() {
@@ -415,7 +391,6 @@ async function writeAgentInstructions() {
       await upsertManagedBlock(file, block)
       out.push(file)
     }
-    if (agent.skillsDir) await ensureFeishuSkillLinks(agent)
   }
   return out
 }
@@ -530,7 +505,7 @@ async function statePayload() {
       how: a.how,
       core: !!a.core,
       enabled: state.agents.includes(a.id),
-      installed: a.detect ? fs.existsSync(a.detect()) : true,
+      installed: true,
     })),
   }
 }
@@ -541,6 +516,10 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
       const html = await fsp.readFile(path.join(HERE, 'public', 'index.html'), 'utf8')
+      return send(res, 200, html, 'text/html; charset=utf-8')
+    }
+    if (req.method === 'GET' && (p === '/popover' || p === '/popover.html')) {
+      const html = await fsp.readFile(path.join(HERE, 'public', 'popover.html'), 'utf8')
       return send(res, 200, html, 'text/html; charset=utf-8')
     }
     if (req.method === 'GET' && p === '/api/state') return send(res, 200, await statePayload())
@@ -602,7 +581,6 @@ const server = http.createServer(async (req, res) => {
       writeState(state)
       try { await fsp.rm(path.join(SHIM_ROOT, body.id), { recursive: true, force: true }) } catch {}
       if (entry?.instruction) await removeManagedBlock(entry.instruction())
-      if (entry?.skillsDir) await removeFeishuSkillLinks(entry)
       const shims = await applyShims()
       const files = await writeAgentInstructions()
       const note = await writeIntegrationsNote()
@@ -688,6 +666,7 @@ export function startServer({ port = DEFAULT_PORT, host = '127.0.0.1' } = {}) {
   // Refresh generated shims on every launch so upgrades take effect immediately.
   applyShims().catch((err) => console.error('[alark] applyShims failed:', err.message))
   installLarkRouter().catch((err) => console.error('[alark] installLarkRouter failed:', err.message))
+  cleanupRemovedAgents().catch((err) => console.error('[alark] cleanupRemovedAgents failed:', err.message))
   return new Promise((resolve, reject) => {
     server.once('error', reject)
     server.listen(port, host, async () => {

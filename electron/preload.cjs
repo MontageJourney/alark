@@ -1,0 +1,8 @@
+const { contextBridge, ipcRenderer } = require('electron')
+
+contextBridge.exposeInMainWorld('alark', {
+  openPanel: () => ipcRenderer.send('alark:open-panel'),
+  hidePopover: () => ipcRenderer.send('alark:hide-popover'),
+  getVersion: () => ipcRenderer.invoke('alark:get-version'),
+  checkUpdate: () => ipcRenderer.invoke('alark:check-update'),
+})

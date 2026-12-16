@@ -124,16 +124,33 @@
   code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--dim);word-break:break-all}
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (max-width:900px){ main.layout{grid-template-columns:1fr} }
+
+  .top-actions{display:flex;align-items:center;gap:10px}
+  #settings{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:20px;z-index:35}
+  #settings.on{display:flex}
+  #settings .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:420px;width:100%}
+  #settings h3{margin:0 0 14px;font-size:16px}
+  #settings .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;padding:8px 0}
+  #settings .set-row .k{color:var(--dim)}
+  #settings .set-actions{display:flex;align-items:center;gap:10px;margin-top:12px}
+  #settings .update-result{margin-top:14px;font-size:13px;min-height:20px}
+  #settings .modal-actions{display:flex;justify-content:flex-end;margin-top:18px}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="refresh-wrap">
-    <button class="refresh-btn" id="refresh" title="刷新账号与绑定状态">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-      <span>刷新</span>
+  <div class="top-actions">
+    <button class="refresh-btn" id="settings-btn" title="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>设置</span>
     </button>
-    <span class="tooltip" id="refresh-tip">上次刷新 --:--:--</span>
+    <div class="refresh-wrap">
+      <button class="refresh-btn" id="refresh" title="刷新账号与绑定状态">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        <span>刷新</span>
+      </button>
+      <span class="tooltip" id="refresh-tip">上次刷新 --:--:--</span>
+    </div>
   </div>
 </header>
 
@@ -169,6 +186,17 @@
     <button class="primary" id="open-url">打开授权页</button>
     <button id="close-login">关闭</button>
   </div>
+</div></div>
+
+<div id="settings"><div class="box">
+  <h3>设置</h3>
+  <div class="set-row"><span class="k">当前版本</span><span id="version-text" class="mono" style="font-size:13px;color:var(--text)">—</span></div>
+  <div class="set-actions">
+    <button class="primary" id="check-update">检查更新</button>
+    <span class="muted" id="update-status"></span>
+  </div>
+  <div id="update-result" class="update-result"></div>
+  <div class="modal-actions"><button id="settings-close">关闭</button></div>
 </div></div>
 
 <div id="toast"></div>
@@ -583,6 +611,55 @@ $('#refresh').onclick = async () => {
   try { await load(true) } catch (e) { toast(e.message) } finally { btn.disabled = false; btn.classList.remove('spinning') }
 }
 $('#close-login').onclick = () => $('#login').classList.remove('on')
+
+const alarkBridge = window.alark || {}
+$('#settings-btn').onclick = async () => {
+  $('#settings').classList.add('on')
+  $('#update-status').textContent = ''
+  $('#update-result').textContent = ''
+  try {
+    const v = alarkBridge.getVersion ? await alarkBridge.getVersion() : ''
+    $('#version-text').textContent = v ? `v${v}` : '—'
+  } catch { $('#version-text').textContent = '—' }
+}
+$('#settings-close').onclick = () => $('#settings').classList.remove('on')
+$('#settings').addEventListener('click', (e) => { if (e.target === $('#settings')) $('#settings').classList.remove('on') })
+$('#check-update').onclick = async () => {
+  const status = $('#update-status')
+  const result = $('#update-result')
+  result.textContent = ''
+  if (!alarkBridge.checkUpdate) {
+    status.textContent = '当前为网页模式，无法检查更新'
+    return
+  }
+  const btn = $('#check-update')
+  btn.disabled = true
+  status.textContent = '检查中…'
+  try {
+    const r = await alarkBridge.checkUpdate()
+    if (!r || !r.ok) {
+      status.textContent = ''
+      result.textContent = '检查更新失败：' + (r && r.error ? r.error : '网络错误')
+      return
+    }
+    if (r.hasUpdate) {
+      status.textContent = ''
+      result.textContent = `发现新版本 v${r.latest}（当前 v${r.current}）`
+      const link = document.createElement('button')
+      link.className = 'primary'
+      link.style.marginTop = '10px'
+      link.textContent = '打开下载页面'
+      link.onclick = () => window.open(r.url, '_blank')
+      result.appendChild(document.createElement('br'))
+      result.appendChild(link)
+    } else {
+      status.textContent = `已是最新版本 v${r.current}`
+    }
+  } catch (e) {
+    status.textContent = ''
+    result.textContent = '检查更新失败：' + e.message
+  } finally { btn.disabled = false }
+}
 
 load().catch((e) => toast(e.message))
 </script>
