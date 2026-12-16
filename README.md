@@ -18,6 +18,18 @@ Popover（点击菜单栏图标）：
 
 纯代码生成的程序化功能介绍动画（Remotion，1080p60，19.8 秒）。所有账号名称、用户名与 App ID 均为「示例账号 / 示例用户 / cli_demo_…」演示数据，不含任何真实账号与个人信息。
 
+## 84 秒全功能版（横版 + 竖版）
+
+[![Alark 84 秒全功能版 · 横版](docs/alark-full-landscape-cover.png)](https://github.com/MontageJourney/alark/releases/download/v0.9.14/alark-full-landscape-1080p60.mp4)
+
+84 秒、120 BPM 原创配乐、浅色日光渐变风格的活泼版，横竖两版共用同一条时间线：
+
+- 横版 1920×1080：[alark-full-landscape-1080p60.mp4](https://github.com/MontageJourney/alark/releases/download/v0.9.14/alark-full-landscape-1080p60.mp4)
+- 竖版 1080×1920：[alark-full-portrait-1080x1920-60.mp4](https://github.com/MontageJourney/alark/releases/download/v0.9.14/alark-full-portrait-1080x1920-60.mp4)
+- 竖版封面：[alark-full-portrait-cover.png](https://github.com/MontageJourney/alark/releases/download/v0.9.14/alark-full-portrait-cover.png)
+
+覆盖全部主要功能与操作互动：菜单栏 Popover 切换 / 解绑 / 刷新、Panel 悬停高亮 / 账号详情 / 拖拽排序 / Agent 详情、添加账号与浏览器授权、移除账号 / 移除 Agent / 添加 Agent、设置与检查更新 / 重新应用配置、独立 shim 与本地安全机制。所有账号与 App ID 均为演示数据。
+
 ## 功能
 
 - 统一管理多个飞书应用：添加、登录/续期、移除、授权状态
