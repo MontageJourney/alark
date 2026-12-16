@@ -351,8 +351,15 @@ function animateCardHeights(prev) {
     if (el._hAnim) el._hAnim.cancel()
     const anim = el.animate([{ height: oldH + 'px', overflow: 'hidden' }, { height: newH + 'px', overflow: 'hidden' }], { duration: 460, easing: EASE_CSS })
     el._hAnim = anim
-    anim.onfinish = () => { if (el._hAnim === anim) el._hAnim = null }
+    anim.onfinish = () => { if (el._hAnim === anim) el._hAnim = null; requestAnimationFrame(drawBoardLinks) }
   })
+  if ([...document.querySelectorAll('[data-account-card],[data-agent-card]')].some((el) => el._hAnim && el._hAnim.playState === 'running')) {
+    const follow = () => {
+      drawBoardLinks()
+      if ([...document.querySelectorAll('[data-account-card],[data-agent-card]')].some((el) => el._hAnim && el._hAnim.playState === 'running')) requestAnimationFrame(follow)
+    }
+    requestAnimationFrame(follow)
+  }
 }
 function drawBoardLinks() {
   const board = $('#board')

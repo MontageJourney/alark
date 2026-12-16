@@ -418,7 +418,7 @@ if (!gotLock) {
     if (popoverResizeTimer) { clearInterval(popoverResizeTimer); popoverResizeTimer = null }
     const fromH = curH
     const start = Date.now()
-    const dur = Math.min(460, Math.max(240, Math.abs(next - fromH) * 1.1))
+    const dur = Math.min(480, Math.max(280, 260 + Math.abs(next - fromH) * 0.9))
     const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
     popoverResizeTimer = setInterval(() => {
       if (!popoverWin || popoverWin.isDestroyed() || quitting) { clearInterval(popoverResizeTimer); popoverResizeTimer = null; return }

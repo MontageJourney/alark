@@ -292,8 +292,20 @@ function animateAgentHeights(prev) {
     if (el._hAnim) el._hAnim.cancel()
     const anim = el.animate([{ height: oldH + 'px', overflow: 'hidden' }, { height: newH + 'px', overflow: 'hidden' }], { duration: 460, easing: EASE_CSS })
     el._hAnim = anim
-    anim.onfinish = () => { if (el._hAnim === anim) el._hAnim = null }
+    anim.onfinish = () => { if (el._hAnim === anim) el._hAnim = null; requestAnimationFrame(drawRelations) }
   })
+  if ([...document.querySelectorAll('#agents [data-agent-card]')].some((el) => el._hAnim && el._hAnim.playState === 'running')) {
+    const follow = () => {
+      drawRelations()
+      if ([...document.querySelectorAll('#agents [data-agent-card]')].some((el) => el._hAnim && el._hAnim.playState === 'running')) requestAnimationFrame(follow)
+    }
+    requestAnimationFrame(follow)
+  }
+}
+function scheduleAgentHeightAnimation(prev) {
+  // Wait one frame so fitWindow() measures the final content height before the
+  // WAAPI height animation temporarily starts from the old height.
+  requestAnimationFrame(() => animateAgentHeights(prev))
 }
 
 function render() {
@@ -317,7 +329,7 @@ async function chooseAccount(agentId, profile) {
   const a = state.agents.find((x) => x.id === agentId)
   if (!a) return
   const prev = snapshotAgentHeights()
-  if ((a.bound || '') === (profile || '')) { expandedAgent = null; render(); animateAgentHeights(prev); return }
+  if ((a.bound || '') === (profile || '')) { expandedAgent = null; render(); scheduleAgentHeightAnimation(prev); return }
   binding = true
   render()
   try {
@@ -325,7 +337,7 @@ async function chooseAccount(agentId, profile) {
     expandedAgent = null
     await load()
     toast(profile ? `已绑定：${shortLabel(profile)}` : '已解除绑定')
-  } catch (e) { toast(e.message, 'error') } finally { binding = false; render(); animateAgentHeights(prev) }
+  } catch (e) { toast(e.message, 'error') } finally { binding = false; render(); scheduleAgentHeightAnimation(prev) }
 }
 $('#agents').addEventListener('click', (e) => {
   const toggle = e.target.closest('[data-toggle-agent]')
@@ -333,17 +345,17 @@ $('#agents').addEventListener('click', (e) => {
     const id = toggle.dataset.toggleAgent
     const prev = snapshotAgentHeights()
     expandedAgent = expandedAgent === id ? null : id
-    render(); animateAgentHeights(prev)
+    render(); scheduleAgentHeightAnimation(prev)
     return
   }
   const opt = e.target.closest('[data-choose-agent]')
   if (opt) chooseAccount(opt.dataset.chooseAgent, opt.dataset.chooseProfile)
 })
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); animateAgentHeights(prev) }
+  if (e.key === 'Escape' && expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); scheduleAgentHeightAnimation(prev) }
 })
 window.addEventListener('blur', () => {
-  if (expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); animateAgentHeights(prev) }
+  if (expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); scheduleAgentHeightAnimation(prev) }
 })
 window.addEventListener('focus', () => { if (state) load() })
 $('#refresh').onclick = async () => {
