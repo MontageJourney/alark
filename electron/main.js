@@ -391,8 +391,6 @@ function setupAppMenu() {
         { label: '设置…', accelerator: 'Command+,', click: () => openSettingsWindow() },
         sep,
         { role: 'hide', label: '隐藏 Alark' },
-        { role: 'hideOthers', label: '隐藏其他' },
-        { role: 'unhide', label: '全部显示' },
         sep,
         { label: '退出 Alark', accelerator: 'Command+Q', click: () => { quitting = true; app.quit() } },
       ],
