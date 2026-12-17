@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alark — 让每个 Agent 用上自己的飞书账号</title>
+  <meta name="description" content="Alark 是 macOS 上的菜单栏工具：把不同的 AI Agent 绑定到不同的飞书账号，点一下菜单栏即可切换，下一次飞书调用立即生效。">
+  <meta name="theme-color" content="#f7f9fd">
+  <link rel="canonical" href="https://alark.morningtree.cn/">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Alark">
+  <meta property="og:title" content="Alark — 让每个 Agent 用上自己的飞书账号">
+  <meta property="og:description" content="macOS 菜单栏里的飞书账号管理工具。账号切换、连线工作板、每个 Agent 独立 shim。">
+  <meta property="og:url" content="https://alark.morningtree.cn/">
+  <meta property="og:image" content="https://alark.morningtree.cn/assets/images/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" as="image" href="/assets/images/panel.webp" fetchpriority="high">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/main.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Alark",
+    "description": "macOS 菜单栏里的飞书账号管理工具，把不同的 AI Agent 绑定到不同的飞书账号。",
+    "url": "https://alark.morningtree.cn/",
+    "downloadUrl": "https://github.com/MontageJourney/alark/releases/latest",
+    "codeRepository": "https://github.com/MontageJourney/alark",
+    "operatingSystem": "macOS",
+    "applicationCategory": "UtilitiesApplication",
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/license/mit"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Alark 首页">
+        <img src="/assets/images/icon-512.png" width="32" height="32" alt="">
+        <span>Alark</span>
+      </a>
+      <nav class="site-nav" aria-label="主要导航">
+        <a href="#features">功能</a>
+        <a href="#interface">界面</a>
+        <a href="#demo">视频</a>
+        <a href="#start">快速上手</a>
+        <a href="https://github.com/MontageJourney/alark" target="_blank" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="header-side">
+        <a class="back-link" href="https://morningtree.cn/">← 返回主站</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="移动端导航" hidden>
+      <a href="#features">功能</a>
+      <a href="#interface">界面</a>
+      <a href="#demo">视频</a>
+      <a href="#start">快速上手</a>
+      <a href="https://github.com/MontageJourney/alark" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://morningtree.cn/">返回 morningtree.cn</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>macOS 菜单栏工具 · MIT 开源</p>
+          <h1 id="hero-title">让每个 Agent，<br><span class="nowrap">用上自己的<span class="accent">飞书账号</span>。</span></h1>
+          <p class="hero-lead">Alark 把不同的 AI Agent 绑定到各自的飞书应用。点一下菜单栏切换账号，同一个对话的下一次飞书调用立即生效。</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="https://github.com/MontageJourney/alark/releases/latest">下载 Alark <span class="btn-note">for macOS</span> <span aria-hidden="true">↓</span></a>
+            <a class="btn btn--ghost" href="https://github.com/MontageJourney/alark" target="_blank" rel="noopener noreferrer">查看源码 <span aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="hero-points" aria-label="产品特点">
+            <li>本地运行</li>
+            <li>凭证交给 Keychain</li>
+            <li>无订阅</li>
+          </ul>
+          <p class="hero-agents">为 DeepSeek Harness · Codex · WorkBuddy 而做</p>
+        </div>
+
+        <div class="hero-stage" aria-label="Alark 界面预览">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <figure class="hero-panel">
+            <img src="/assets/images/panel.webp" width="1800" height="1061" alt="Alark Panel：左侧是 Lark 账号，右侧是 Agent，中间的连线显示当前绑定关系。">
+          </figure>
+          <figure class="hero-pop">
+            <img src="/assets/images/popover.webp" width="840" height="966" alt="Alark 菜单栏 Popover：可以快速切换 DeepSeek Harness、Codex 与 WorkBuddy 的飞书账号。">
+          </figure>
+          <span class="stage-tag">菜单栏 Popover</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="section-index"><span>01</span> 核心功能</p>
+          <h2 id="features-title">一个菜单栏，<br><span class="accent">管好所有账号。</span></h2>
+          <p class="section-lead">把账号、Agent 和绑定关系放在同一张图里。少一点配置，多一点确定。</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature feature--relation reveal" style="--accent: var(--blue); --wash: rgba(44,98,214,.08);">
+            <div class="feature-top">
+              <p class="feature-eyebrow">RELATION MAP</p>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="5" cy="6" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 6.7 16.9 11M7.2 17.3l9.7-4.5"/></svg>
+              </span>
+            </div>
+            <h3>账号和 Agent，<br>连线一目了然。</h3>
+            <p>悬停高亮关联，点开卡片看详情；拖拽，就能调整账号与 Agent 的顺序。</p>
+            <div class="mini-map" aria-hidden="true">
+              <div class="mini-map__row"><span class="mini-chip">飞书账号 A</span><span class="mini-line"></span><span class="mini-agent">DeepSeek Harness</span></div>
+              <div class="mini-map__row"><span class="mini-chip">飞书账号 B</span><span class="mini-line"></span><span class="mini-agent">Codex</span></div>
+              <div class="mini-map__row"><span class="mini-chip">飞书账号 C</span><span class="mini-line"></span><span class="mini-agent">WorkBuddy</span></div>
+            </div>
+          </article>
+
+          <article class="feature feature--instant reveal" style="--accent: var(--teal); --wash: rgba(50,140,129,.09);">
+            <div class="feature-top">
+              <p class="feature-eyebrow">INSTANT SWITCH</p>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4-4m-4 4 4 4"/></svg>
+              </span>
+            </div>
+            <h3>下一次调用，<br>立即生效。</h3>
+            <p>切换绑定后，同一个对话里的下一次飞书调用就会使用新账号，不用新开会话。</p>
+            <div class="flow" aria-hidden="true"><span>切换绑定</span><i>→</i><span>shim</span><i>→</i><span>下一次调用</span></div>
+          </article>
+
+          <article class="feature feature--shim reveal" style="--accent: var(--violet); --wash: rgba(101,88,184,.09);">
+            <div class="feature-top">
+              <p class="feature-eyebrow">ONE SHIM PER AGENT</p>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 10 2.7 2-2.7 2M13.5 14H16"/></svg>
+              </span>
+            </div>
+            <h3>每个 Agent，<br>一条独立通道。</h3>
+            <p>Alark 为每个 Agent 生成独立的 shim；多个 Agent 可以同时使用不同的飞书账号，互不干扰。</p>
+            <div class="code-line" aria-label="独立 shim 路径示例"><span class="code-line__prompt">$</span> ~/.alark/shims/dsh/lark-cli</div>
+          </article>
+
+          <article class="feature feature--local reveal" style="--accent: var(--amber); --wash: rgba(169,120,44,.1);">
+            <div class="feature-top">
+              <p class="feature-eyebrow">LOCAL BY DESIGN</p>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.2c0 4.3-2.8 7.5-7 9.3-4.2-1.8-7-5-7-9.3V6l7-2.5Z"/><path d="m9 12 2.1 2.1L15 10.5"/></svg>
+              </span>
+            </div>
+            <h3>本地优先，<br>凭据不落地。</h3>
+            <p>服务只监听 127.0.0.1。App Secret 经 stdin 交给 lark-cli，由 macOS Keychain 保管，Alark 自己不保存。</p>
+            <div class="token-row" aria-hidden="true">
+              <span>127.0.0.1</span><span>stdin → Keychain</span><span>MIT license</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="interface" aria-labelledby="interface-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="section-index"><span>02</span> 界面</p>
+          <h2 id="interface-title">看一眼，就知道<br>谁在用哪个账号。</h2>
+          <p class="section-lead">Panel 是完整的账号管理界面，Popover 则常驻在菜单栏里，随时可以切换。</p>
+        </div>
+
+        <div class="shots">
+          <button class="shot reveal" type="button" data-lightbox="/assets/images/panel.webp" data-caption="Alark Panel · 账号、Agent 与连线关系" aria-label="放大查看 Alark Panel 截图">
+            <img src="/assets/images/panel.webp" width="1800" height="1061" loading="lazy" decoding="async" alt="Alark Panel 界面：左侧为三个 Lark 账号，右侧为 DeepSeek Harness、Codex、WorkBuddy 三个 Agent。">
+            <span class="shot-meta"><strong>Panel</strong><span>完整管理界面</span><span class="shot-zoom" aria-hidden="true">放大 ↗</span></span>
+          </button>
+          <button class="shot shot--pop reveal" type="button" data-lightbox="/assets/images/popover.webp" data-caption="Alark Popover · 菜单栏里快速切换账号" aria-label="放大查看 Alark Popover 截图">
+            <img src="/assets/images/popover.webp" width="840" height="966" loading="lazy" decoding="async" alt="Alark Popover 界面：三个 Agent 的当前绑定账号，以及账号与 Agent 的连线关系。">
+            <span class="shot-meta"><strong>Popover</strong><span>菜单栏快切</span><span class="shot-zoom" aria-hidden="true">放大 ↗</span></span>
+          </button>
+        </div>
+
+        <div class="interface-notes">
+          <div class="note reveal"><span class="note-num">01</span><div><h3>账号卡片</h3><p>查看授权状态与账号详情；也可以重新登录或移除账号。</p></div></div>
+          <div class="note reveal"><span class="note-num">02</span><div><h3>Agent 卡片</h3><p>点开账号框切换绑定；点开卡片查看接入方式与移除 Agent。</p></div></div>
+          <div class="note reveal"><span class="note-num">03</span><div><h3>连线关系</h3><p>账号和 Agent 的当前绑定用连线连接；悬停时对应关系会高亮。</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="demo" aria-labelledby="demo-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="section-index"><span>03</span> 演示</p>
+          <h2 id="demo-title">66 秒，看完 Alark。</h2>
+          <p class="section-lead">从菜单栏快切、连线工作板，到添加账号、管理 Agent 与设置——一条完整的使用路径。</p>
+        </div>
+
+        <div class="video-shell reveal">
+          <video controls preload="metadata" playsinline width="1920" height="1080" poster="/assets/images/video-poster.webp">
+            <source src="/assets/media/alark-demo-1080p60.mp4" type="video/mp4">
+            你的浏览器不支持视频播放。<a href="/assets/media/alark-demo-1080p60.mp4">下载视频</a>。
+          </video>
+        </div>
+        <div class="video-links reveal">
+          <p>66 秒 · 横版 1080p · 60fps</p>
+          <p><a href="/assets/media/alark-demo-1080p60.mp4" download>下载横版 MP4 ↓</a><span aria-hidden="true">·</span><a href="https://github.com/MontageJourney/alark/releases/download/v1.0.0/alark-full-portrait-1080x1920-60.mp4" target="_blank" rel="noopener noreferrer">竖版 1080×1920 <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="start" aria-labelledby="start-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="section-index"><span>04</span> 快速上手</p>
+          <h2 id="start-title">四步，从安装到切换。</h2>
+          <p class="section-lead">先准备好 lark-cli 和飞书应用，剩下的交给 Alark。</p>
+        </div>
+
+        <div class="start-layout">
+          <ol class="steps">
+            <li class="step reveal">
+              <span class="step-num">01</span>
+              <div><h3>下载并打开</h3><p>前往 Releases 下载 <code>Alark-1.0.0-arm64.zip</code>，把 Alark.app 拖进「应用程序」。首次打开若被 macOS 拦截，右键 → 打开。</p></div>
+            </li>
+            <li class="step reveal">
+              <span class="step-num">02</span>
+              <div><h3>添加飞书账号</h3><p>在 Lark 区域点「＋ 添加账号」，填写显示名、App ID 与 App Secret；在浏览器完成授权后，就会出现在账号列表。</p></div>
+            </li>
+            <li class="step reveal">
+              <span class="step-num">03</span>
+              <div><h3>绑定 Agent</h3><p>点击 Agent 的账号框，选择目标账号。每个 Agent 都可以绑定不同的飞书应用。</p></div>
+            </li>
+            <li class="step reveal">
+              <span class="step-num">04</span>
+              <div><h3>切换，立即生效</h3><p>点菜单栏图标 → 选择账号。下一次调用读取最新绑定，不用重开对话。</p></div>
+            </li>
+          </ol>
+
+          <aside class="requirements reveal" aria-labelledby="requirements-title">
+            <p class="requirements-label">BEFORE YOU START</p>
+            <h3 id="requirements-title">开始前</h3>
+            <ul class="requirements-list">
+              <li>macOS · Apple Silicon</li>
+              <li>已安装官方 <code>lark-cli</code></li>
+              <li>一个飞书自建应用的 App ID 与 App Secret</li>
+            </ul>
+            <pre class="install-code" aria-label="安装 lark-cli 的命令"><code><span class="code-comment"># 安装 lark-cli</span>
+npm i -g @larksuite/cli
+lark-cli profile add</code></pre>
+            <a class="text-link" href="https://github.com/MontageJourney/alark/blob/main/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md" target="_blank" rel="noopener noreferrer">阅读完整使用说明 <span aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div class="cta-glow" aria-hidden="true"></div>
+          <div>
+            <p class="cta-kicker">ALARK FOR MACOS</p>
+            <h2 id="cta-title">把账号切换，<br>变成一次点击。</h2>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn--light" href="https://github.com/MontageJourney/alark/releases/latest">下载 Alark <span aria-hidden="true">↓</span></a>
+            <a class="btn btn--outline-light" href="https://github.com/MontageJourney/alark" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="/" aria-label="Alark 首页">
+        <img src="/assets/images/icon-512.png" width="28" height="28" alt="">
+        <span>Alark</span>
+      </a>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="https://github.com/MontageJourney/alark" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/MontageJourney/alark/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/MontageJourney/alark/blob/main/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md" target="_blank" rel="noopener noreferrer">使用说明</a>
+        <a href="https://morningtree.cn/">morningtree.cn ↗</a>
+      </nav>
+      <p class="footer-note">© 2026 Alark · MIT License</p>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" type="button" aria-label="关闭图片预览">×</button>
+      <img id="lightbox-image" src="" alt="">
+      <p id="lightbox-caption"></p>
+    </div>
+  </dialog>
+</body>
+</html>
