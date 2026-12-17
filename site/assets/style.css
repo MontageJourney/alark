@@ -216,28 +216,6 @@ pre {
   margin-left: auto;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 13px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.54);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 550;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
-}
-
-.back-link:hover {
-  border-color: var(--line-strong);
-  background: rgba(255, 255, 255, 0.86);
-  color: var(--ink);
-}
-
 .menu-toggle {
   display: none;
   flex-direction: column;
@@ -1334,7 +1312,6 @@ html.modal-open body {
   .header-inner { min-height: 62px; gap: 12px; }
   .brand { font-size: 19px; gap: 8px; }
   .brand img { width: 29px; height: 29px; }
-  .back-link { min-height: 34px; padding: 0 10px; font-size: 11px; }
   .menu-toggle { width: 36px; height: 36px; }
 
   .hero { padding-top: 40px; }
