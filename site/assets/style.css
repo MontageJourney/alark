@@ -945,43 +945,13 @@ h2 {
   background: #0e1a2b;
 }
 
-.video-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 22px;
-  margin-top: 16px;
-  color: var(--soft);
-  font-family: var(--mono);
-  font-size: 11px;
+.video-shell[data-orientation="portrait"] {
+  width: min(100%, 430px);
+  margin-inline: auto;
 }
 
-.video-links p {
-  margin: 0;
-}
-
-.video-links a {
-  color: var(--ink-2);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 2px;
-}
-
-.video-links a:hover {
-  color: var(--blue);
-  border-color: var(--blue);
-}
-
-.video-links p:last-child {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.video-links p:last-child span[aria-hidden="true"] {
-  color: var(--soft);
+.video-shell[data-orientation="portrait"] video {
+  aspect-ratio: 9 / 16;
 }
 
 /* ---------- quick start ---------- */
@@ -1395,8 +1365,6 @@ html.modal-open body {
   .shot-meta { padding: 0 14px; min-height: 47px; }
 
   .video-shell { border-radius: 19px; }
-  .video-links { font-size: 10.5px; gap: 8px 14px; }
-  .video-links p:last-child { gap: 8px; }
 
   .step { grid-template-columns: 30px minmax(0, 1fr); gap: 9px; padding: 21px 0; }
   .step p { font-size: 13.5px; }

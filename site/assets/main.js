@@ -63,6 +63,63 @@
     reveals.forEach((el) => el.classList.add('is-visible'));
   }
 
+
+  const demoVideo = document.getElementById('demo-video');
+  const demoShell = document.getElementById('demo-video-shell');
+  if (demoVideo && demoShell) {
+    const demoSource = demoVideo.querySelector('source');
+    const portraitQuery = window.matchMedia('(max-width: 900px) and (orientation: portrait)');
+    const variants = {
+      landscape: {
+        src: '/assets/media/alark-demo-1080p60.mp4',
+        poster: '/assets/images/video-poster.webp',
+        width: 1920,
+        height: 1080
+      },
+      portrait: {
+        src: '/assets/media/alark-demo-portrait-1080x1920.mp4',
+        poster: '/assets/images/video-poster-portrait.webp',
+        width: 1080,
+        height: 1920
+      }
+    };
+    let currentOrientation = '';
+
+    const applyOrientation = () => {
+      const next = portraitQuery.matches ? 'portrait' : 'landscape';
+      if (next === currentOrientation) return;
+
+      const resumeTime = currentOrientation ? demoVideo.currentTime : 0;
+      const wasPlaying = currentOrientation ? !demoVideo.paused : false;
+      const variant = variants[next];
+
+      currentOrientation = next;
+      demoShell.dataset.orientation = next;
+      demoVideo.pause();
+      if (demoSource) demoSource.src = variant.src;
+      demoVideo.poster = variant.poster;
+      demoVideo.setAttribute('width', String(variant.width));
+      demoVideo.setAttribute('height', String(variant.height));
+      demoVideo.load();
+
+      if (resumeTime > 0 || wasPlaying) {
+        const restore = () => {
+          if (resumeTime > 0) {
+            try {
+              demoVideo.currentTime = Math.min(resumeTime, Math.max(0, demoVideo.duration - 0.1));
+            } catch (_) {}
+          }
+          if (wasPlaying) demoVideo.play().catch(() => {});
+        };
+        demoVideo.addEventListener('loadedmetadata', restore, { once: true });
+      }
+    };
+
+    applyOrientation();
+    if (portraitQuery.addEventListener) portraitQuery.addEventListener('change', applyOrientation);
+    else if (portraitQuery.addListener) portraitQuery.addListener(applyOrientation);
+  }
+
   const lightbox = document.getElementById('lightbox');
   const lightboxImage = document.getElementById('lightbox-image');
   const lightboxCaption = document.getElementById('lightbox-caption');
