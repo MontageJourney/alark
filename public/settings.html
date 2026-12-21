@@ -329,6 +329,7 @@ function updateScrollEdge() {
 }
 setupScrollEdgeLayers()
 $('#settingsMain').addEventListener('scroll', updateScrollEdge)
+if (window.ResizeObserver) new ResizeObserver(updateScrollEdge).observe($('#settingsMain'))
 window.addEventListener('resize', updateScrollEdge)
 const wantsSupport = new URLSearchParams(location.search).get('support') === '1'
 init().then(() => {

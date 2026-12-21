@@ -400,10 +400,11 @@ function animateCardHeights(prev) {
     if (el._hAnim) el._hAnim.cancel()
     const anim = el.animate([{ height: oldH + 'px', overflow: 'hidden' }, { height: newH + 'px', overflow: 'hidden' }], { duration: 460, easing: EASE_CSS })
     el._hAnim = anim
-    anim.onfinish = () => { if (el._hAnim === anim) el._hAnim = null; requestAnimationFrame(drawBoardLinks) }
+    anim.onfinish = () => { if (el._hAnim === anim) el._hAnim = null; requestAnimationFrame(() => { updateScrollEdges(); drawBoardLinks() }) }
   })
   if ([...document.querySelectorAll('[data-account-card],[data-agent-card]')].some((el) => el._hAnim && el._hAnim.playState === 'running')) {
     const follow = () => {
+      updateScrollEdges()
       drawBoardLinks()
       if ([...document.querySelectorAll('[data-account-card],[data-agent-card]')].some((el) => el._hAnim && el._hAnim.playState === 'running')) requestAnimationFrame(follow)
     }
@@ -833,7 +834,10 @@ for (const id of ['leftBody', 'rightBody']) {
   const el = $('#' + id)
   if (el) el.addEventListener('scroll', scheduleDraw)
 }
-if (window.ResizeObserver) new ResizeObserver(scheduleDraw).observe($('#board'))
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(scheduleDraw)
+  for (const el of [$('#board'), $('#leftBody'), $('#rightBody')]) if (el) ro.observe(el)
+}
 window.addEventListener('resize', scheduleDraw)
 
 if (alarkBridge.onMenuAction) {
