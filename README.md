@@ -2,7 +2,7 @@
 
 在 macOS 上用一个图形界面，把不同的 AI Agent 绑定到不同的飞书应用（账号）。
 
-**项目网站：[alark.morningtree.cn](https://alark.morningtree.cn/)** — 66 秒功能演示、四步上手和最新版下载。
+**项目网站：[alark.morningtree.cn](https://alark.morningtree.cn/)** — 功能演示、上手指南和最新版下载。
 
 基于官方 `lark-cli` 的多 profile 能力：每个 Agent 一个 shim 目录，固定带 `--profile`，所以多个 Agent 可以并发使用不同飞书账号，互不干扰。
 
@@ -22,29 +22,21 @@ Popover（点击菜单栏图标）：
 
 ## 视频演示
 
-[![Alark 视频演示](docs/alark-full-landscape-cover.png)](https://github.com/MontageJourney/alark/releases/download/v1.0.0/alark-full-landscape-1080p60.mp4)
+[![Alark 功能演示](docs/alark-full-landscape-cover.png)](https://alark.morningtree.cn/#demo)
 
-[横版 1080p](https://github.com/MontageJourney/alark/releases/download/v1.0.0/alark-full-landscape-1080p60.mp4) · [竖版 1080p](https://github.com/MontageJourney/alark/releases/download/v1.0.0/alark-full-portrait-1080x1920-60.mp4)
+在[项目网站](https://alark.morningtree.cn/#demo)观看完整演示。
 
 ## 功能
 
-- 统一管理多个飞书应用：添加、登录/续期、移除、授权状态
-- 账号卡片按「授权状态胶囊徽标 + 账号名称 · 尾号」显示；点击卡片展开详情（用户名、完整 App ID、重新登录、移除账号）
-- 点击 Agent 卡片上的账号框切换绑定：账号框平时显示当前账号（名称 · 尾号），展开时在账号框内追加完整 App ID，并在下方只列出其他账号（状态色点 + 名称 · 尾号 / 完整 App ID）；点击 Agent 卡片查看接入方式、移除 Agent
-- 在 Alark 切换绑定后，**同一个对话里的下一次飞书调用立即使用新账号**，无需新开对话（Agent 通过 shim 调用，shim 每次调用读取最新绑定）
-- WorkBuddy / Codex 的 `AGENTS.md` 托管块会写入当前绑定账号名称与 App ID，并明确提醒 Agent：切换账号后不要复用旧对话里的文档链接；遇到 `131006` / `3380004` / `91403` 等无权限错误时停止重试、不切换账号，改为按当前账号重新搜索或请用户授权；启动、切换绑定与重新应用配置时自动刷新
-- 在 PATH 靠前的目录放置 `lark-cli` 路由脚本：识别调用方 Agent 后转发到对应 shim
-- WorkBuddy 使用自带 `lark-cli` 且走全局默认账号：Alark 会把全局默认账号同步为 WorkBuddy 当前绑定，切换后立刻生效（同一对话无需重启）
-- 账号与 Agent 都支持拖拽排序
-- 内置 Agent（均经本机验证）：DeepSeek Harness、Codex、WorkBuddy
-- 每个 Agent 一个 shim：`~/.alark/shims/<agent>/lark-cli` → `lark-cli --profile <App ID> "$@"`
-- 数据保存在 `~/.alark`；App Secret 只经 stdin 交给 `lark-cli`（由它存进 macOS Keychain），本工具不保存
-- 账号授权 token 过期（例如重启电脑后）会自动静默刷新，不需要重新登录；只有刷新 token 本身过期（长期未使用）才需要重新授权
-- 菜单栏常驻图标：左键点击显示 **Popover**（macOS 26+ 使用原生 Liquid Glass 玻璃材质，旧系统自动回退到系统毛玻璃；Agent 卡片显示当前连接账号（展开时追加完整 App ID），下方只列出其他账号；下方以连线关系图展示账号与 Agent 的绑定关系，色点表示授权状态；绑定/刷新提示显示在底部「刷新」与「打开面板」之间的玻璃 Toast 中）；右键菜单可打开 Panel 或退出
-- macOS 顶部菜单栏：**Alark** 菜单含关于、设置…（⌘,）、隐藏 Alark、退出；**文件** 菜单含添加飞书账号…、添加 Agent…；另有编辑、显示、窗口、帮助菜单
-- 设置窗口底部提供「支持 Alark」入口，点击打开赞赏窗口（微信 / 支付宝赞赏码）；也可从「帮助 → 支持 Alark…」打开
-- 交互与滚动细节：Popover 每次打开自动刷新最新绑定，展开/收回带淡入与轻滑入；卡片/账号列表展开使用平滑高度过渡与统一 Apple 风格缓动；添加账号 / Agent 页面切换使用柔和的交叉渐隐；Panel 区域滚动支持 **Scroll Edge Effect**（多层渐进模糊 + 内容遮罩渐隐，无滚动条）；按 ⌘W 可关闭当前窗口
-- **Panel** 采用与 Popover 一致的 Liquid Glass 与连线关系图布局：左侧 Lark 账号卡片、右侧 Agent 卡片、中间渐变发光连线（悬停卡片会高亮对应连接）；点击账号卡片可查看详情并重新登录/移除；点击 Agent 卡片查看详情并移除；点击 Agent 的账号框切换绑定；右上角「设置」打开独立的设置窗口（版本与更新、数据目录、lark-cli、重新应用配置、项目链接）；作为普通应用窗口打开时会在程序坞显示 Alark 图标，关闭面板后程序坞图标消失、回到菜单栏模式
+- 一个菜单栏，管理多个飞书应用：添加、登录/续期、移除、查看授权状态
+- 账号与 Agent 用连线图展示绑定关系；点开卡片查看详情，点击 Agent 的账号框切换绑定，账号与 Agent 均支持拖拽排序
+- 在 Alark 切换绑定后，**同一个对话里的下一次飞书调用立即使用新账号**，无需新开对话
+- 每个 Agent 使用独立的 shim 目录与 profile，多个 Agent 可以同时使用不同飞书账号，互不干扰
+- 内置 DeepSeek Harness、Codex、WorkBuddy；WorkBuddy 的全局默认账号会同步为当前绑定
+- WorkBuddy / Codex 的 `AGENTS.md` 会写入当前绑定账号；遇到无权限错误时，提醒 Agent 不要重试旧账号，改为重新搜索或请用户授权
+- 账号授权 token 过期后会自动静默刷新；只有刷新 token 本身过期才需要重新授权
+- 数据保存在 `~/.alark`；App Secret 只经 stdin 交给 `lark-cli`，由 macOS Keychain 保管，Alark 不保存
+- Panel 是完整管理界面，Popover 常驻菜单栏，方便随手切换账号；设置窗口提供检查更新、重新应用配置和项目链接
 
 ## 前置条件
 
@@ -54,7 +46,7 @@ Popover（点击菜单栏图标）：
 
 ## 安装
 
-- 从本仓库 GitHub **Releases** 页面下载最新 `Alark-1.0.2-arm64.zip`，解压后把 `Alark.app` 拖进「应用程序」
+- 从本仓库 GitHub **Releases** 页面下载最新版 zip，解压后把 `Alark.app` 拖进「应用程序」
 - 或按下面的「从源码构建」自行构建
 
 ## 首次打开提示
