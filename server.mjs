@@ -316,15 +316,23 @@ const MARK_END = '<!-- alark:end -->'
 
 function managedBlock(agent, profile, label) {
   const shim = shimPath(agent.id)
+  const safeLabel = String(label || '').replace(/[\r\n]+/g, ' ').trim()
+  const account = profile
+    ? (safeLabel && safeLabel !== profile ? `${safeLabel}（App ID：${profile}）` : `App ID：${profile}`)
+    : ''
   const rule = profile
-    ? `本机通过 Alark 管理飞书账号，当前 ${agent.name} 已绑定账号。调用飞书时请一律使用 \`${shim}\`；不要自行加 \`--profile\`，也不要用裸 \`lark-cli\`。\`${shim}\` 每次调用都会读取 Alark 里的最新绑定——账号可能在同一个对话中途被切换，所以不要记住或复用之前对话里的账号名、App ID 或 \`--profile\`。`
+    ? `本机通过 Alark 管理飞书账号。当前 Alark 给 ${agent.name} 绑定的账号是：${account}。调用飞书时请一律使用 \`${shim}\`；不要自行加 \`--profile\`，也不要用裸 \`lark-cli\`。\`${shim}\` 每次调用都会读取 Alark 里的最新绑定——账号可能在同一个对话中途被切换，所以不要记住或复用之前对话里的账号名、App ID 或 \`--profile\`。`
     : `本机 Alark 尚未给 ${agent.name} 绑定飞书账号。调用飞书请使用 \`${shim}\`；如果它提示未绑定，请让用户在 Alark 里选账号并点“绑定”。不要用裸 \`lark-cli\`。`
+  const accountRules = profile ? `
+- 如果当前对话是在切换账号之前开始的，旧消息里的文档 / Wiki / 多维表格链接、token 可能属于上一个账号：先提醒用户旧链接可能失效、建议新开对话；继续操作前必须按当前账号重新搜索或确认目标，不要直接复用历史链接。
+- 遇到无权限错误（如 \`131006\` Wiki 无权限、\`3380004\` 文档无权限、\`91403\` 多维表格无权限）：立即停止重试该链接，不要切换 profile、不要用其它账号绕过、不要修改账号绑定。明确告诉用户当前绑定账号是「${safeLabel || profile}」，目标链接属于其他账号或未获授权；请用户选择：在飞书中把当前账号加入协作者后重试，或改用当前账号下可访问的文档（先按标题重新搜索并列出候选）。
+- 不确定某个 Wiki 是否属于当前账号时，可运行 \`${shim} wiki +space-list --as user --format json\` 查看当前账号可访问的空间；不要用其他账号试探。` : ''
   return `${MARK_BEGIN}
 ## Feishu 账号绑定
 
 ${rule}
 
-- 可用账号以 \`lark-cli profile list\` 为准；不要执行 \`lark-cli profile use\`（会改全局活动账号）。
+- 可用账号以 \`lark-cli profile list\` 为准；不要执行 \`lark-cli profile use\`（会改全局活动账号）。若用户要用另一个飞书账号，请让用户在 Alark 里切换该 Agent 的绑定（不要自行切换 profile）。${accountRules}
 - 写操作（发消息、改文档、删记录）先确认目标账号，别跨账号误操作。
 - 飞书操作技能说明在 \`${path.join(HOME, '.agents', 'skills')}/lark-*/SKILL.md\`，不确定命令用法时先读对应文件。
 ${MARK_END}`
@@ -696,8 +704,11 @@ const server = http.createServer(async (req, res) => {
 export function startServer({ port = DEFAULT_PORT, host = '127.0.0.1' } = {}) {
   ensureDirs()
   writeState(readState()) // persist migrated/default fields (order, agents, agentOrder)
-  // Refresh generated shims on every launch so upgrades take effect immediately.
+  // Refresh generated shims and agent instruction blocks on every launch so
+  // upgrades (including the current-account rules in AGENTS.md) take effect immediately.
   applyShims().catch((err) => console.error('[alark] applyShims failed:', err.message))
+  writeAgentInstructions().catch((err) => console.error('[alark] writeAgentInstructions failed:', err.message))
+  writeIntegrationsNote().catch((err) => console.error('[alark] writeIntegrationsNote failed:', err.message))
   installLarkRouter().catch((err) => console.error('[alark] installLarkRouter failed:', err.message))
   cleanupRemovedAgents().catch((err) => console.error('[alark] cleanupRemovedAgents failed:', err.message))
   return new Promise((resolve, reject) => {
