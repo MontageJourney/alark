@@ -2,9 +2,15 @@
 
 在 macOS 上用一个图形界面，把不同的 AI Agent 绑定到不同的飞书应用（账号）。
 
+**项目网站：[alark.morningtree.cn](https://alark.morningtree.cn/)** — 66 秒功能演示、四步上手和最新版下载。
+
 基于官方 `lark-cli` 的多 profile 能力：每个 Agent 一个 shim 目录，固定带 `--profile`，所以多个 Agent 可以并发使用不同飞书账号，互不干扰。
 
+网站源码在 [`site/`](site/)，由 [GitHub Pages workflow](.github/workflows/pages.yml) 自动部署到 `alark.morningtree.cn`。
+
 如果 Alark 对你有帮助，欢迎在文末[支持作者](#support)。
+
+## 界面
 
 Panel（完整管理界面）：
 
@@ -104,6 +110,7 @@ server.mjs         本地 HTTP 服务：lark-cli 适配、状态存储、shim / 
 public/index.html  单页界面
 electron/main.js   Electron 外壳
 scripts/           构建与图标脚本
+site/              项目网站源码（GitHub Pages）
 使用说明.md         面向初学者的详细说明
 docs/support/       微信 / 支付宝赞赏码
 ```

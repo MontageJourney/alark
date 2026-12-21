@@ -4,6 +4,7 @@
   "version": "1.0.2",
   "private": true,
   "description": "Alark：在图形界面里把 DeepSeek Harness / Codex / WorkBuddy 绑定到不同的飞书应用（lark-cli profile），并管理账号与授权。",
+  "homepage": "https://alark.morningtree.cn/",
   "type": "module",
   "main": "electron/main.js",
   "bin": {
