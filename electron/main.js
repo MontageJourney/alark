@@ -9,6 +9,9 @@ import { startServer } from '../server.mjs'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PRELOAD = path.join(__dirname, 'preload.cjs')
 const REPO_LATEST = 'https://api.github.com/repos/MontageJourney/alark/releases/latest'
+const REPO_RELEASES_LATEST = 'https://github.com/MontageJourney/alark/releases/latest'
+const REPO_RELEASES_ATOM = 'https://github.com/MontageJourney/alark/releases.atom'
+const UPDATE_TIMEOUT_MS = 4500
 let srv = null
 let tray = null
 let panelWin = null
@@ -370,33 +373,84 @@ function compareVersions(a, b) {
   return 0
 }
 
+async function fetchUpdateResponse(url, accept, current) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), UPDATE_TIMEOUT_MS)
+  try {
+    return await net.fetch(url, {
+      headers: { 'User-Agent': `Alark/${current}`, Accept: accept },
+      signal: controller.signal,
+    })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function normalizeUpdateTag(tag) {
+  return String(tag || '').trim().replace(/^v/i, '')
+}
+
+// github.com/releases/latest is a plain 302 redirect (no API quota, not subject
+// to GitHub's unauthenticated API rate limit); use it as the primary source.
+async function latestFromReleaseRedirect(current) {
+  const res = await fetchUpdateResponse(REPO_RELEASES_LATEST, 'text/html,application/xhtml+xml', current)
+  if (!res.ok) throw new Error(`GitHub Releases HTTP ${res.status}`)
+  const finalUrl = res.url || res.headers.get('location') || ''
+  const match = finalUrl.match(/\/releases\/tag\/([^/?#]+)/)
+  if (!match) throw new Error('GitHub Releases 未定位到最新版本')
+  const latest = normalizeUpdateTag(decodeURIComponent(match[1]))
+  if (!latest) throw new Error('GitHub Releases 返回空版本号')
+  return { latest, url: finalUrl.split('#')[0] }
+}
+
+// Atom feed is also static and has no API rate limit; used if the redirect is blocked.
+async function latestFromReleaseAtom(current) {
+  const res = await fetchUpdateResponse(REPO_RELEASES_ATOM, 'application/atom+xml, application/xml;q=0.9, */*;q=0.8', current)
+  if (!res.ok) throw new Error(`GitHub Releases Atom HTTP ${res.status}`)
+  const text = await res.text()
+  const match = text.match(/href="([^"]*\/releases\/tag\/([^"#]+))"/)
+  if (!match) throw new Error('GitHub Releases Atom 未找到版本条目')
+  const latest = normalizeUpdateTag(decodeURIComponent(match[2]))
+  if (!latest) throw new Error('GitHub Releases Atom 返回空版本号')
+  return { latest, url: match[1].replace(/&amp;/g, '&') }
+}
+
+async function latestFromApi(current) {
+  const res = await fetchUpdateResponse(REPO_LATEST, 'application/vnd.github+json', current)
+  if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`)
+  const data = await res.json()
+  const latest = normalizeUpdateTag(data.tag_name)
+  if (!latest) throw new Error('GitHub API 返回空版本号')
+  return {
+    latest,
+    url: data.html_url || `https://github.com/MontageJourney/alark/releases/tag/v${latest}`,
+  }
+}
+
 async function checkForUpdate() {
   const current = app.getVersion()
-  try {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 8000)
-    let res
+  const attempts = [
+    ['releases', latestFromReleaseRedirect],
+    ['atom', latestFromReleaseAtom],
+    ['api', latestFromApi],
+  ]
+  const errors = []
+  for (const [name, fn] of attempts) {
     try {
-      res = await net.fetch(REPO_LATEST, {
-        headers: { 'User-Agent': `Alark/${current}`, Accept: 'application/vnd.github+json' },
-        signal: controller.signal,
-      })
-    } finally {
-      clearTimeout(timer)
+      const info = await fn(current)
+      return {
+        ok: true,
+        current,
+        latest: info.latest,
+        hasUpdate: compareVersions(info.latest, current) > 0,
+        url: info.url || `https://github.com/MontageJourney/alark/releases/tag/v${info.latest}`,
+        source: name,
+      }
+    } catch (err) {
+      errors.push(`${name}: ${err?.name === 'AbortError' ? '请求超时' : String(err?.message || err)}`)
     }
-    if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`)
-    const data = await res.json()
-    const latest = String(data.tag_name || '').replace(/^v/, '')
-    return {
-      ok: true,
-      current,
-      latest,
-      hasUpdate: compareVersions(latest, current) > 0,
-      url: data.html_url || 'https://github.com/MontageJourney/alark/releases',
-    }
-  } catch (err) {
-    return { ok: false, current, error: err?.name === 'AbortError' ? '请求超时' : String(err?.message || err) }
   }
+  return { ok: false, current, error: errors.join('；') || '网络错误' }
 }
 
 function sendPanelAction(action) {
