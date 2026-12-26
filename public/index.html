@@ -51,6 +51,7 @@
   .id-tail{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:400;color:var(--dim);letter-spacing:.2px}
   [hidden]{display:none!important}
 
+  #shell:focus{outline:none}
   #shell{position:relative;height:100%;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),var(--glass);border:1px solid var(--border-strong);box-shadow:0 0 0 .5px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.5)}
   @media (prefers-color-scheme: dark){#shell{background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),var(--glass);box-shadow:0 0 0 .5px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}}
 
@@ -231,7 +232,7 @@
 </style>
 </head>
 <body>
-<div id="shell">
+<div id="shell" tabindex="-1">
   <header class="topbar">
     <div id="panel-status" role="status" aria-live="polite"></div>
     <div class="top-actions">
@@ -825,7 +826,18 @@ document.addEventListener('keydown', (e) => {
   if ($('#login').classList.contains('on')) $('#login').classList.remove('on')
   else if (openAccountFor) { const prev = snapshotCardHeights(); openAccountFor = null; renderRight(); animateCardHeights(prev); scheduleDraw() }
 })
+function resetPanelFocus() {
+  const shell = $('#shell')
+  if (!shell) return
+  const clear = () => {
+    const ae = document.activeElement
+    if (ae && ae !== shell && ae !== document.body && typeof ae.blur === 'function') ae.blur()
+    if (document.activeElement !== shell) { try { shell.focus({ preventScroll: true }) } catch {} }
+  }
+  clear(); requestAnimationFrame(clear); setTimeout(clear, 100)
+}
 window.addEventListener('focus', () => {
+  if (!$('#login').classList.contains('on')) resetPanelFocus()
   if (!state) return
   if ($('#login').classList.contains('on')) return
   if (leftView === 'list' && rightView === 'bind') load().catch(() => {})

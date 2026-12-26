@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('alark', {
   resizePopover: (height) => ipcRenderer.send('alark:resize-popover', height),
   openDataDir: () => ipcRenderer.invoke('alark:open-data-dir'),
   openSettings: () => ipcRenderer.send('alark:open-settings'),
+  getAutostart: () => ipcRenderer.invoke('alark:get-autostart'),
+  setAutostart: (enabled) => ipcRenderer.invoke('alark:set-autostart', enabled),
   closeWindow: () => ipcRenderer.send('alark:close-window'),
   onMenuAction: (callback) => {
     const listener = (_event, action) => callback(action)

@@ -31,6 +31,7 @@
   *::-webkit-scrollbar{display:none;width:0;height:0}
   html,body{height:100%}
   body{margin:0;background:transparent;color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+  #shell:focus{outline:none}
   #shell{position:relative;height:100%;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%),var(--glass);border:1px solid var(--border-strong);box-shadow:0 0 0 .5px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.5)}
   @media (prefers-color-scheme: dark){#shell{background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),var(--glass);box-shadow:0 0 0 .5px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}}
   [hidden]{display:none!important}
@@ -104,7 +105,7 @@
 </style>
 </head>
 <body>
-<div id="shell">
+<div id="shell" tabindex="-1">
 <main>
   <section class="agent-sec">
     <div class="agent-list" id="agents"></div>
@@ -355,15 +356,31 @@ $('#agents').addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); scheduleAgentHeightAnimation(prev) }
 })
+function blurActiveElement() {
+  const ae = document.activeElement
+  if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur()
+}
+function focusPopoverShell() {
+  const shell = $('#shell')
+  if (!shell) return
+  const clear = () => {
+    const ae = document.activeElement
+    if (ae && ae !== shell && ae !== document.body && typeof ae.blur === 'function') ae.blur()
+    if (document.activeElement !== shell) { try { shell.focus({ preventScroll: true }) } catch {} }
+  }
+  clear(); requestAnimationFrame(clear); setTimeout(clear, 100)
+}
 window.addEventListener('blur', () => {
+  blurActiveElement()
   if (expandedAgent) { const prev = snapshotAgentHeights(); expandedAgent = null; render(); scheduleAgentHeightAnimation(prev) }
 })
 let lastShowRefresh = 0
 function refreshOnShow() {
+  focusPopoverShell()
   const now = Date.now()
   if (now - lastShowRefresh < 400) return
   lastShowRefresh = now
-  if (state) load()
+  if (state) load().then(() => focusPopoverShell())
 }
 window.addEventListener('focus', refreshOnShow)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshOnShow() })

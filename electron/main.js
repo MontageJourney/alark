@@ -2,6 +2,7 @@
 import { app, BrowserWindow, shell, Tray, Menu, nativeImage, ipcMain, screen, net } from 'electron'
 import path from 'node:path'
 import os from 'node:os'
+import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import liquidGlass from 'electron-liquid-glass'
 import { startServer } from '../server.mjs'
@@ -12,6 +13,14 @@ const REPO_LATEST = 'https://api.github.com/repos/MontageJourney/alark/releases/
 const REPO_RELEASES_LATEST = 'https://github.com/MontageJourney/alark/releases/latest'
 const REPO_RELEASES_ATOM = 'https://github.com/MontageJourney/alark/releases.atom'
 const UPDATE_TIMEOUT_MS = 4500
+// LaunchAgent: open Alark quietly at login with `--hidden` so no Panel/Popover appears.
+const AUTOSTART_LABEL = 'com.alark.app.autostart'
+const AUTOSTART_PREF = path.join(os.homedir(), '.alark', 'autostart.json')
+const START_HIDDEN = process.argv.includes('--hidden')
+const STARTED_AT = Date.now()
+let hasUserInteracted = false
+let lastTrayClick = 0
+let activateTimer = null
 let srv = null
 let tray = null
 let panelWin = null
@@ -95,6 +104,90 @@ async function presentPanel() {
   syncDock()
 }
 
+function autostartSupported() {
+  return process.platform === 'darwin' && app.isPackaged
+}
+function autostartPlistPath() {
+  return path.join(os.homedir(), 'Library', 'LaunchAgents', `${AUTOSTART_LABEL}.plist`)
+}
+function autostartAppPath() {
+  // process.execPath = <App>.app/Contents/MacOS/Alark
+  return path.resolve(path.dirname(process.execPath), '..', '..')
+}
+function xmlEscape(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+}
+function autostartPlistText() {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>${AUTOSTART_LABEL}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>${xmlEscape(process.execPath)}</string>
+    <string>--hidden</string>
+  </array>
+  <key>AssociatedBundleIdentifiers</key>
+  <array>
+    <string>com.alark.app</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+</dict>
+</plist>
+`
+}
+function readAutostartPref() {
+  try {
+    const data = JSON.parse(fs.readFileSync(AUTOSTART_PREF, 'utf8'))
+    if (typeof data?.enabled === 'boolean') return data.enabled
+  } catch {}
+  return true // default enabled for existing/updated installs
+}
+function writeAutostartPref(enabled) {
+  try {
+    fs.mkdirSync(path.dirname(AUTOSTART_PREF), { recursive: true })
+    fs.writeFileSync(AUTOSTART_PREF, JSON.stringify({ enabled: !!enabled }, null, 2) + '\n')
+  } catch (err) {
+    console.error('[alark] write autostart pref failed:', err.message)
+  }
+}
+function autostartInstalled() {
+  try { return fs.existsSync(autostartPlistPath()) } catch { return false }
+}
+function enableAutostart() {
+  if (!autostartSupported()) return false
+  try {
+    const file = autostartPlistPath()
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, autostartPlistText())
+    return true
+  } catch (err) {
+    console.error('[alark] enable autostart failed:', err.message)
+    return false
+  }
+}
+function disableAutostart() {
+  try { fs.rmSync(autostartPlistPath(), { force: true }) } catch {}
+}
+function syncAutostartOnStartup() {
+  if (!autostartSupported()) return
+  if (readAutostartPref()) enableAutostart()
+  else disableAutostart()
+}
+function getAutostartState() {
+  return { supported: autostartSupported(), enabled: autostartSupported() && autostartInstalled() }
+}
+function setAutostart(enabled) {
+  if (!autostartSupported()) return { supported: false, enabled: false }
+  const next = !!enabled
+  if (next) enableAutostart()
+  else disableAutostart()
+  writeAutostartPref(next)
+  return getAutostartState()
+}
+
 function createPanel() {
   if (panelWin) return panelWin
   panelWin = new BrowserWindow({
@@ -114,7 +207,7 @@ function createPanel() {
   })
   if (typeof panelWin.setWindowButtonVisibility === 'function') panelWin.setWindowButtonVisibility(true)
   panelWin.once('ready-to-show', () => {
-    if (!quitting) presentPanel()
+    if (!quitting && !START_HIDDEN) presentPanel()
   })
   panelWin.loadURL(`${srv.url}/`)
   panelWin.webContents.once('did-finish-load', () => applyWindowGlass(panelWin, 'panel', 14))
@@ -232,6 +325,7 @@ function createPopover() {
 }
 
 function showPanel() {
+  hasUserInteracted = true
   if (!srv) return
   if (!panelWin) { createPanel(); return }
   presentPanel()
@@ -289,6 +383,7 @@ function hidePopover(instant = false) {
 }
 
 function showPopover() {
+  hasUserInteracted = true
   if (!srv) return
   if (!popoverWin) createPopover()
   stopPopoverFade()
@@ -359,8 +454,8 @@ function createTray() {
     { type: 'separator' },
     { label: '退出 Alark', click: () => { quitting = true; app.quit() } },
   ])
-  tray.on('click', () => { togglePopover() })
-  tray.on('right-click', () => { tray.popUpContextMenu(menu) })
+  tray.on('click', () => { hasUserInteracted = true; lastTrayClick = Date.now(); togglePopover() })
+  tray.on('right-click', () => { hasUserInteracted = true; lastTrayClick = Date.now(); tray.popUpContextMenu(menu) })
 }
 
 function compareVersions(a, b) {
@@ -544,6 +639,8 @@ if (!gotLock) {
 } else {
   ipcMain.handle('alark:get-version', () => app.getVersion())
   ipcMain.handle('alark:check-update', () => checkForUpdate())
+  ipcMain.handle('alark:get-autostart', () => getAutostartState())
+  ipcMain.handle('alark:set-autostart', (_event, enabled) => setAutostart(!!enabled))
   ipcMain.handle('alark:open-data-dir', async () => {
     try { return await shell.openPath(path.join(os.homedir(), '.alark')) } catch (err) { return String(err?.message || err) }
   })
@@ -586,12 +683,27 @@ if (!gotLock) {
       try { app.dock.hide() } catch {}
     }
     setupAppMenu()
+    syncAutostartOnStartup()
     createTray()
     await boot()
   })
 
   // On macOS keep running in the menu bar even when windows are closed.
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
-  app.on('activate', () => { showPanel() })
+  app.on('activate', () => {
+    // A login-item launch and a tray-icon click can both emit an initial
+    // activate event. Stay quiet for the former; for the latter, wait briefly
+    // so the tray handler can open the Popover without also opening Panel.
+    if (START_HIDDEN && !hasUserInteracted && Date.now() - STARTED_AT < 15000) return
+    if (activateTimer) clearTimeout(activateTimer)
+    activateTimer = setTimeout(() => {
+      activateTimer = null
+      if (Date.now() - lastTrayClick < 700) return
+      if (!panelWin || panelWin.isDestroyed() || panelWin.isVisible()) return
+      if (popoverWin && !popoverWin.isDestroyed() && popoverWin.isVisible()) return
+      if (settingsWin && !settingsWin.isDestroyed() && settingsWin.isVisible()) return
+      showPanel()
+    }, 300)
+  })
   app.on('before-quit', () => { quitting = true; if (popoverResizeTimer) clearInterval(popoverResizeTimer); stopPopoverFade(); srv?.close?.() })
 }

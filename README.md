@@ -34,6 +34,7 @@ Popover（点击菜单栏图标）：
 - 每个 Agent 使用独立的 shim 目录与 profile，多个 Agent 可以同时使用不同飞书账号，互不干扰
 - 内置 DeepSeek Harness、Codex、WorkBuddy；WorkBuddy 的全局默认账号会同步为当前绑定
 - WorkBuddy / Codex 的 `AGENTS.md` 会写入当前绑定账号；遇到无权限错误时，提醒 Agent 不要重试旧账号，改为重新搜索或请用户授权
+- 登录 Mac 后自动静默启动：只常驻菜单栏，不弹出 Panel / Popover；可在 设置 → 数据与运行环境 → 开机自动启动 中关闭
 - 账号授权 token 过期后会自动静默刷新；只有刷新 token 本身过期才需要重新授权
 - 数据保存在 `~/.alark`；App Secret 只经 stdin 交给 `lark-cli`，由 macOS Keychain 保管，Alark 不保存
 - Panel 是完整管理界面，Popover 常驻菜单栏，方便随手切换账号；设置窗口提供检查更新、重新应用配置和项目链接
