@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Alark — local GUI for binding agents (DSH / Codex / WorkBuddy) to Feishu apps.
+// Alark — local GUI for binding agents (DSH / Codex / WorkBuddy / Qoder) to Feishu apps.
 // Zero dependencies. Talks to the official lark-cli and never stores App Secrets itself.
 import http from 'node:http'
 import fs from 'node:fs'
@@ -39,6 +39,7 @@ const AGENT_CATALOG = [
   { id: 'dsh', name: 'DeepSeek Harness', how: 'connector binDir → shim 目录', core: true },
   { id: 'codex', name: 'Codex', how: 'AGENTS.md 规则 + shim 目录进 PATH', core: true, instruction: () => path.join(HOME, '.codex', 'AGENTS.md') },
   { id: 'workbuddy', name: 'WorkBuddy', how: 'AGENTS.md 规则（GUI 继承登录 shell 环境）', core: true, instruction: () => path.join(HOME, '.codebuddy', 'AGENTS.md') },
+  { id: 'qoder', name: 'Qoder', how: 'AGENTS.md 规则（全局个人指令）+ shim 目录进 PATH', core: true, instruction: () => path.join(HOME, '.qoder-cn', 'AGENTS.md') },
 ]
 const CORE_AGENT_IDS = AGENT_CATALOG.filter((a) => a.core).map((a) => a.id)
 
@@ -118,6 +119,14 @@ function readState() {
     s.agents = Array.isArray(s.agents) ? s.agents.filter((id) => AGENT_CATALOG.some((a) => a.id === id)) : [...CORE_AGENT_IDS]
     s.agentOrder = Array.isArray(s.agentOrder) ? s.agentOrder.filter((id) => s.agents.includes(id)) : [...s.agents]
     for (const id of s.agents) if (!s.agentOrder.includes(id)) s.agentOrder.push(id)
+    // Existing installs: add the Qoder built-in once, without overriding a later
+    // explicit removal by the user.
+    if (!s.migrations || typeof s.migrations !== 'object') s.migrations = {}
+    if (!s.migrations.qoder) {
+      if (!s.agents.includes('qoder')) s.agents.push('qoder')
+      if (!s.agentOrder.includes('qoder')) s.agentOrder.push('qoder')
+      s.migrations.qoder = true
+    }
     for (const id of Object.keys(s.bindings)) if (!s.agents.includes(id)) delete s.bindings[id]
     return s
   } catch {
@@ -235,6 +244,7 @@ REAL="/opt/homebrew/bin/lark-cli"
 shopt -s nocasematch 2>/dev/null
 agent="$ALARK_AGENT"
 if [ -z "$agent" ] && { [ -n "$DSH_SESSION_ID" ] || [ -n "$DSH_PROFILE" ]; }; then agent="dsh"; fi
+if [ -z "$agent" ] && { [ -n "$QODER_CONFIG_DIR" ] || [ -n "$QODER_CLI_VERSION" ] || [ -n "$QODER_WORKSPACE" ]; }; then agent="qoder"; fi
 if [ -z "$agent" ]; then
   pid=$PPID
   i=0
@@ -244,6 +254,7 @@ if [ -z "$agent" ]; then
       *workbuddy*) agent="workbuddy"; break ;;
       *"deepseek harness"*) agent="dsh"; break ;;
       *codex*) agent="codex"; break ;;
+      *qoder*) agent="qoder"; break ;;
       *claude*) agent="claude"; break ;;
       *gemini*) agent="gemini"; break ;;
       *opencode*) agent="opencode"; break ;;

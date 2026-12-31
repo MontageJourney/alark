@@ -32,8 +32,8 @@ Popover（点击菜单栏图标）：
 - 账号与 Agent 用连线图展示绑定关系；点开卡片查看详情，点击 Agent 的账号框切换绑定，账号与 Agent 均支持拖拽排序
 - 在 Alark 切换绑定后，**同一个对话里的下一次飞书调用立即使用新账号**，无需新开对话
 - 每个 Agent 使用独立的 shim 目录与 profile，多个 Agent 可以同时使用不同飞书账号，互不干扰
-- 内置 DeepSeek Harness、Codex、WorkBuddy；WorkBuddy 的全局默认账号会同步为当前绑定
-- WorkBuddy / Codex 的 `AGENTS.md` 会写入当前绑定账号；遇到无权限错误时，提醒 Agent 不要重试旧账号，改为重新搜索或请用户授权
+- 内置 DeepSeek Harness、Codex、WorkBuddy、Qoder；WorkBuddy 的全局默认账号会同步为当前绑定
+- WorkBuddy / Codex / Qoder 的 `AGENTS.md` 会写入当前绑定账号；遇到无权限错误时，提醒 Agent 不要重试旧账号，改为重新搜索或请用户授权
 - 登录 Mac 后自动静默启动：只常驻菜单栏，不弹出 Panel / Popover；可在 设置 → 数据与运行环境 → 开机自动启动 中关闭
 - 账号授权 token 过期后会自动静默刷新；只有刷新 token 本身过期才需要重新授权
 - 数据保存在 `~/.alark`；App Secret 只经 stdin 交给 `lark-cli`，由 macOS Keychain 保管，Alark 不保存
@@ -86,6 +86,7 @@ App 只做了 ad-hoc 签名，没有 Apple Developer ID / 公证，所以从网�
 
 - **Codex**：Alark 自动维护 `~/.codex/AGENTS.md` 里的托管块，也可以把 `~/.alark/shims/codex` 放到 PATH 最前面
 - **WorkBuddy**：使用它自带的 `lark-cli`，Alark 会把全局默认账号同步为 WorkBuddy 的绑定账号
+- **Qoder**：Alark 自动维护 `~/.qoder-cn/AGENTS.md` 的全局个人指令托管块，并生成 `~/.alark/shims/qoder/lark-cli`；Qoder 自带的 lark 技能或终端调用 `lark-cli` 时，也会被 Alark 路由器识别为 Qoder 并转到该 shim
 
 ## 从源码构建
 
